@@ -54,7 +54,7 @@ const server = createServer(async (req, res) => {
       return res.end(js);
     }
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
-    if (req.method === 'GET' && path === '/api/qq/sessions') return json(res, 200, getQqSessionSummaries());
+    if (req.method === 'GET' && path === '/api/qq/sessions') return json(res, 200, await getQqSessionSummaries());
     if (req.method === 'POST' && path === '/api/login/start') {
       const session = await createWechatLoginSession();
       return json(res, 200, { taskId: session.taskId, qr: session.qrcodeBase64, expiresAt: session.expiresAt });

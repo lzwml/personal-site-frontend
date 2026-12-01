@@ -10,7 +10,7 @@ const QR_UA = 'Mozilla/5.0 (Linux; Android 15; V2366GA Build/V417IR; wv) AppleWe
 const SIGNING_KEY = 'yyb@cloud_game:CQ8FA#';
 const sessions = new Map<string, QqSession>();
 
-type QqSession = { browser: Browser; page: Page; status: 'waiting' | 'scanned' | 'success' | 'error' | 'expired'; message?: string; campId?: string; phase?: string; expiresAt: number };
+type QqSession = { browser: Browser; page: Page; status: 'waiting' | 'scanned' | 'success' | 'error' | 'expired'; message?: string; campId?: string; phase?: string; events: string[]; expiresAt: number };
 
 export function captureCode(url: string): string | null {
   try {
@@ -79,7 +79,7 @@ export async function createQqLoginSession() {
   const context = await browser.newContext({ userAgent: QR_UA, viewport: { width: 420, height: 760 }, isMobile: true, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const taskId = crypto.randomUUID();
-  const session: QqSession = { browser, page, status: 'waiting', expiresAt: Date.now() + 180000 };
+  const session: QqSession = { browser, page, status: 'waiting', events: [], expiresAt: Date.now() + 180000 };
   sessions.set(taskId, session);
   const expiryTimer = setTimeout(() => {
     if (sessions.get(taskId) === session) {
@@ -89,7 +89,14 @@ export async function createQqLoginSession() {
   }, 180000);
   expiryTimer.unref();
   let usedCode = false;
-  const onUrl = (url: string) => {
+  const onUrl = (url: string, event = 'navigation') => {
+    try {
+      const parsed = new URL(url);
+      if (['openmobile.qq.com', 'tauth.qq.com', 'ssl.ptlogin2.qq.com'].includes(parsed.hostname)) {
+        session.events.push(`${event} ${parsed.protocol}//${parsed.hostname}${parsed.pathname}`);
+        if (session.events.length > 20) session.events.shift();
+      }
+    } catch { /* ignore unparseable browser URLs */ }
     const code = captureCode(url);
     if (!code || usedCode) return;
     usedCode = true;
@@ -108,15 +115,21 @@ export async function createQqLoginSession() {
       } finally { await browser.close().catch(() => {}); }
     })();
   };
-  page.on('request', request => onUrl(request.url()));
-  page.on('requestfailed', request => onUrl(request.url()));
-  page.on('response', response => onUrl(response.url()));
-  page.on('framenavigated', frame => onUrl(frame.url()));
+  page.on('request', request => onUrl(request.url(), 'request'));
+  page.on('requestfailed', request => onUrl(request.url(), 'failed'));
+  page.on('response', response => onUrl(response.url(), 'response'));
+  page.on('framenavigated', frame => onUrl(frame.url(), 'frame'));
   context.on('page', popup => {
-    popup.on('request', request => onUrl(request.url()));
-    popup.on('framenavigated', frame => onUrl(frame.url()));
+    popup.on('request', request => onUrl(request.url(), 'popup-request'));
+    popup.on('framenavigated', frame => onUrl(frame.url(), 'popup-frame'));
   });
   try {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Page.enable');
+    await cdp.send('Network.enable');
+    cdp.on('Page.frameRequestedNavigation', event => onUrl(event.url, 'cdp-frame'));
+    cdp.on('Page.windowOpen', event => onUrl(event.url, 'cdp-window'));
+    cdp.on('Network.requestWillBeSent', event => onUrl(event.request.url, 'cdp-request'));
     await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const selector = '#qrlogin_img, .qrlogin_img, img[src*="ptqrshow"], img[src*="qrcode"], canvas#qrlogin_canvas, .qrlogin canvas';
     const qr = page.locator(selector).first();
@@ -153,11 +166,15 @@ export async function pollQqLogin(taskId: string) {
   return { status: session.status, message: session.message || session.phase, campId: session.status === 'success' ? session.campId : undefined };
 }
 
-export function getQqSessionSummaries() {
-  return [...sessions].map(([taskId, session]) => ({
+export async function getQqSessionSummaries() {
+  return Promise.all([...sessions].map(async ([taskId, session]) => ({
     taskId,
     status: session.status,
     phase: session.phase,
+    events: session.events.slice(-12),
+    pageClosed: session.page.isClosed(),
+    pageHost: (() => { try { return new URL(session.page.url()).hostname; } catch { return ''; } })(),
+    scannedText: await session.page.evaluate(() => /扫码成功|请在手机上确认|已扫码|确认登录/.test(document.body?.innerText || '')).catch(() => false),
     secondsRemaining: Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000))
-  }));
+  })));
 }
