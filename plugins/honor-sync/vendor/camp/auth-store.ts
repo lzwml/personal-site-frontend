@@ -28,6 +28,7 @@ export type CampAuthAccount = {
 
 export type CampAuthAccountStatus = {
   userId: string;
+  loginPlatform?: string;
   nickname?: string;
   lastLoginAt?: string;
   expires?: string;
@@ -83,6 +84,7 @@ function toStatusRow(account: CampAuthAccount, now = Date.now()): CampAuthAccoun
   // 管理后台需要真实 userId 以便删除/切换；勿脱敏
   return {
     userId: account.userId,
+    loginPlatform: account.loginPlatform,
     nickname: account.nickname || account.snsnickname || undefined,
     lastLoginAt: account.lastLoginAt,
     expires: account.expires || undefined,

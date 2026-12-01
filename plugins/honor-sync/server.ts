@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createWechatLoginSession, pollWechatLoginOnce } from './vendor/camp/wechat-login';
 import { getCampAuthStatus, readCampAuth, writeCampAuth } from './vendor/camp/auth-store';
 import { syncCampMatches } from './camp';
-import { createQqLoginSession, pollQqLogin } from './qq-login';
+import { createQqLoginSession, getQqSessionSummaries, pollQqLogin } from './qq-login';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.HONOR_CAMP_PORT || 4175);
@@ -54,6 +54,7 @@ const server = createServer(async (req, res) => {
       return res.end(js);
     }
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
+    if (req.method === 'GET' && path === '/api/qq/sessions') return json(res, 200, getQqSessionSummaries());
     if (req.method === 'POST' && path === '/api/login/start') {
       const session = await createWechatLoginSession();
       return json(res, 200, { taskId: session.taskId, qr: session.qrcodeBase64, expiresAt: session.expiresAt });
@@ -65,7 +66,7 @@ const server = createServer(async (req, res) => {
       const { taskId } = await body(req);
       if (typeof taskId !== 'string' || !/^[0-9a-f-]{36}$/i.test(taskId)) return json(res, 400, { error: '扫码会话无效。' });
       const result = await pollQqLogin(taskId);
-      return json(res, 200, result.status === 'success' ? { status: 'success', account: getCampAuthStatus() } : result);
+      return json(res, 200, result.status === 'success' ? { status: 'success', account: getCampAuthStatus(), campId: result.campId } : result);
     }
     if (req.method === 'POST' && path === '/api/login/poll') {
       const { taskId } = await body(req);
@@ -73,7 +74,7 @@ const server = createServer(async (req, res) => {
       const result = await pollWechatLoginOnce(taskId);
       if (result.status === 'success') {
         writeCampAuth(result.account);
-        return json(res, 200, { status: 'success', account: getCampAuthStatus() });
+        return json(res, 200, { status: 'success', account: getCampAuthStatus(), campId: result.account.userId });
       }
       return json(res, 200, result);
     }

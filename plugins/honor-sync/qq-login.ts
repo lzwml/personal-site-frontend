@@ -10,11 +10,14 @@ const QR_UA = 'Mozilla/5.0 (Linux; Android 15; V2366GA Build/V417IR; wv) AppleWe
 const SIGNING_KEY = 'yyb@cloud_game:CQ8FA#';
 const sessions = new Map<string, QqSession>();
 
-type QqSession = { browser: Browser; page: Page; status: 'waiting' | 'scanned' | 'success' | 'error' | 'expired'; message?: string; expiresAt: number };
+type QqSession = { browser: Browser; page: Page; status: 'waiting' | 'scanned' | 'success' | 'error' | 'expired'; message?: string; campId?: string; phase?: string; expiresAt: number };
 
 export function captureCode(url: string): string | null {
-  if (!url.startsWith('auth://tauth.qq.com/')) return null;
-  try { return new URL(url).searchParams.get('code'); }
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'tauth.qq.com' || !['auth:', 'https:'].includes(parsed.protocol)) return null;
+    return parsed.searchParams.get('code');
+  }
   catch { return null; }
 }
 
@@ -90,10 +93,14 @@ export async function createQqLoginSession() {
     const code = captureCode(url);
     if (!code || usedCode) return;
     usedCode = true;
+    session.phase = '已收到 QQ 授权，正在换取营地登录态';
     void (async () => {
       try {
         const tokens = await exchangeCode(code);
-        writeCampAuth(await loginCamp(tokens));
+        session.phase = 'QQ 授权成功，正在登录王者营地';
+        const account = await loginCamp(tokens);
+        writeCampAuth(account);
+        session.campId = account.userId;
         session.status = 'success';
       } catch (error) {
         session.status = 'error';
@@ -102,7 +109,13 @@ export async function createQqLoginSession() {
     })();
   };
   page.on('request', request => onUrl(request.url()));
+  page.on('requestfailed', request => onUrl(request.url()));
+  page.on('response', response => onUrl(response.url()));
   page.on('framenavigated', frame => onUrl(frame.url()));
+  context.on('page', popup => {
+    popup.on('request', request => onUrl(request.url()));
+    popup.on('framenavigated', frame => onUrl(frame.url()));
+  });
   try {
     await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const selector = '#qrlogin_img, .qrlogin_img, img[src*="ptqrshow"], img[src*="qrcode"], canvas#qrlogin_canvas, .qrlogin canvas';
@@ -137,5 +150,14 @@ export async function pollQqLogin(taskId: string) {
     if (scanned) session.status = 'scanned';
   }
   if (session.status === 'success' || session.status === 'error') sessions.delete(taskId);
-  return { status: session.status, message: session.message };
+  return { status: session.status, message: session.message || session.phase, campId: session.status === 'success' ? session.campId : undefined };
+}
+
+export function getQqSessionSummaries() {
+  return [...sessions].map(([taskId, session]) => ({
+    taskId,
+    status: session.status,
+    phase: session.phase,
+    secondsRemaining: Math.max(0, Math.ceil((session.expiresAt - Date.now()) / 1000))
+  }));
 }

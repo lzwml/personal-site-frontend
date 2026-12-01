@@ -18,8 +18,8 @@ async function api(path, data) {
 
 async function status() {
   const result = await api('/api/status');
-  account.textContent = result.loggedIn
-    ? `已绑定：${result.nickname || '营地账号'}（${result.userId}）`
+  account.textContent = result.accounts?.length
+    ? `已绑定：${result.accounts.map(item => `${item.loginPlatform === 'qq' ? 'QQ' : '微信'} ${item.nickname || '营地账号'}（${item.userId}）`).join('；')}`
     : '尚未绑定王者营地账号。';
 }
 
@@ -37,9 +37,11 @@ async function beginLogin(platform) {
       try {
         const result = await api(platform === 'qq' ? '/api/qq/poll' : '/api/login/poll', { taskId: session.taskId });
         if (result.status === 'scanned') message.textContent = '已扫码，请在手机上确认。';
+        if (result.message && !['error', 'expired', 'canceled'].includes(result.status)) message.textContent = result.message;
         if (result.status === 'success') {
           qr.hidden = true; start.disabled = false; startQq.disabled = false;
-          message.textContent = '绑定成功。'; await status();
+          if (result.campId) document.querySelector('#camp-id').value = result.campId;
+          message.textContent = `绑定成功，已选中${platform === 'qq' ? ' QQ' : '微信'}账号。`; await status();
           return;
         }
         if (['expired', 'canceled', 'error'].includes(result.status)) {
