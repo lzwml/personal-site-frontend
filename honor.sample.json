@@ -1,0 +1,11 @@
+{
+  "demo": true,
+  "updatedAt": "2026-12-01",
+  "player": { "displayName": "示例玩家", "season": "示例赛季", "rank": "演示段位" },
+  "matches": [
+    { "playedAt": "2026-11-30 20:42", "mode": "排位赛", "hero": "示例英雄 A", "result": "win", "kills": 8, "deaths": 2, "assists": 9 },
+    { "playedAt": "2026-11-29 21:15", "mode": "巅峰赛", "hero": "示例英雄 B", "result": "loss", "kills": 5, "deaths": 6, "assists": 7 },
+    { "playedAt": "2026-11-28 19:30", "mode": "排位赛", "hero": "示例英雄 A", "result": "win", "kills": 12, "deaths": 3, "assists": 6 },
+    { "playedAt": "2026-11-27 22:05", "mode": "排位赛", "hero": "示例英雄 C", "result": "win", "kills": 4, "deaths": 1, "assists": 14 }
+  ]
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="王者荣耀战绩的本地导入与展示原型。">
+  <title>王者战绩 · 个人站预览</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modern.css">
+  <link rel="stylesheet" href="honor.css">
+</head>
+<body class="page-lab page-honor">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="返回首页"><span class="brand-mark" aria-hidden="true">✳</span><span>你的名字<span class="brand-dot">.</span></span></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a><a href="content.html">内容</a><a href="projects.html">项目</a><a href="lab.html" aria-current="page">实验</a><a href="now.html">近况</a>
+    </nav>
+    <span class="preview-label">设计预览</span>
+  </header>
+  <main id="main" class="honor-page">
+    <div class="honor-shell">
+      <a class="back-link" href="lab.html">返回实验页</a>
+      <header class="honor-head">
+        <div><h1>王者战绩</h1><p>先把战绩变成可读的个人记录。当前版本在浏览器里读取文件，不上传账号数据。</p></div>
+        <span class="honor-state">本地原型</span>
+      </header>
+      <section class="import-panel" aria-labelledby="import-title">
+        <div><h2 id="import-title">导入战绩</h2><p>选择符合页面格式的 JSON，或用示例数据体验展示效果。文件只在当前浏览器标签中读取。</p></div>
+        <div class="import-actions"><label class="import-button" for="honor-file">选择 JSON 文件</label><input id="honor-file" type="file" accept=".json,application/json"><button id="load-sample" type="button">查看示例</button></div>
+      </section>
+      <p class="status-message" id="honor-status" role="status">尚未加载战绩数据。</p>
+      <section class="honor-dashboard" id="honor-dashboard" hidden aria-label="战绩概览">
+        <div class="player-head"><div><span class="player-label">玩家记录</span><h2 id="player-name"></h2><p id="player-meta"></p></div><span id="data-updated"></span></div>
+        <div class="stat-grid"><div><span>对局</span><strong id="stat-matches">—</strong></div><div><span>胜率</span><strong id="stat-winrate">—</strong></div><div><span>常用英雄</span><strong id="stat-hero">—</strong></div></div>
+        <div class="matches-head"><h2>最近对局</h2><span id="match-count"></span></div>
+        <div class="match-list" id="match-list"></div>
+      </section>
+      <section class="honor-note"><h2>接入状态</h2><p>目前尚未接入官方账号接口。页面可读取手动整理的数据，也能解析一部分第三方接口的 JSON 字段。真实账号查询要先确认数据来源与公开范围。</p></section>
+    </div>
+  </main>
+  <footer class="footer"><div><strong>你的名字<span class="brand-dot">.</span></strong><span>一个仍在生长的个人站</span></div><p>设计预览 · 名称、内容与域名待确认</p><a href="index.html#top">回到顶部</a></footer>
+  <script src="honor.js" defer></script>
+</body>
+</html>
