@@ -106,3 +106,17 @@ sampleButton.addEventListener('click', async () => {
     await loadJson(await response.text());
   } catch (error) { status.textContent = `无法加载示例：${error.message}`; }
 });
+
+async function loadSyncedData() {
+  try {
+    const response = await fetch('honor.data.json', { cache: 'no-store' });
+    if (response.status === 404) return;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    await loadJson(await response.text());
+    if (!dashboard.hidden) status.textContent = '正在显示已同步的战绩快照。';
+  } catch (error) {
+    status.textContent = `同步快照暂不可用：${error.message}。仍可手动导入。`;
+  }
+}
+
+loadSyncedData();

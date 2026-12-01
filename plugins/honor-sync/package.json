@@ -1,0 +1,10 @@
+{
+  "name": "personal-site-honor-sync",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node sync.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
