@@ -5,8 +5,13 @@
   "scripts": {
     "sync": "node sync.js",
     "camp": "tsx server.ts",
-    "test": "tsx --test adapter.test.js camp.test.ts"
+    "test": "tsx --test adapter.test.js camp.test.ts qq-login.test.ts"
   },
-  "engines": { "node": ">=20" },
-  "dependencies": { "tsx": "^4.23.1" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.1",
+    "tsx": "^4.23.1"
+  }
 }

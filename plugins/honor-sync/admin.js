@@ -1,5 +1,6 @@
 const account = document.querySelector('#account');
 const start = document.querySelector('#start');
+const startQq = document.querySelector('#start-qq');
 const qr = document.querySelector('#qr');
 const message = document.querySelector('#message');
 const sync = document.querySelector('#sync');
@@ -22,35 +23,39 @@ async function status() {
     : '尚未绑定王者营地账号。';
 }
 
-start.addEventListener('click', async () => {
+async function beginLogin(platform) {
   clearTimeout(timer);
   start.disabled = true;
+  startQq.disabled = true;
   message.textContent = '正在生成二维码…';
   try {
-    const session = await api('/api/login/start', {});
+    const session = await api(platform === 'qq' ? '/api/qq/start' : '/api/login/start', {});
     qr.src = session.qr.startsWith('data:') ? session.qr : `data:image/png;base64,${session.qr}`;
     qr.hidden = false;
     message.textContent = '请用微信扫码，并在手机上确认。';
     async function poll() {
       try {
-        const result = await api('/api/login/poll', { taskId: session.taskId });
+        const result = await api(platform === 'qq' ? '/api/qq/poll' : '/api/login/poll', { taskId: session.taskId });
         if (result.status === 'scanned') message.textContent = '已扫码，请在手机上确认。';
         if (result.status === 'success') {
-          qr.hidden = true; start.disabled = false;
+          qr.hidden = true; start.disabled = false; startQq.disabled = false;
           message.textContent = '绑定成功。'; await status();
           return;
         }
         if (['expired', 'canceled', 'error'].includes(result.status)) {
-          qr.hidden = true; start.disabled = false;
+          qr.hidden = true; start.disabled = false; startQq.disabled = false;
           message.textContent = result.message || '二维码已失效，请重新生成。';
           return;
         }
         timer = setTimeout(poll, 2500);
-      } catch (error) { start.disabled = false; message.textContent = error.message; }
+      } catch (error) { start.disabled = false; startQq.disabled = false; message.textContent = error.message; }
     }
     timer = setTimeout(poll, 2500);
-  } catch (error) { start.disabled = false; message.textContent = error.message; }
-});
+  } catch (error) { start.disabled = false; startQq.disabled = false; message.textContent = error.message; }
+}
+
+start.addEventListener('click', () => beginLogin('wechat'));
+startQq.addEventListener('click', () => beginLogin('qq'));
 
 sync.addEventListener('click', async () => {
   sync.disabled = true;
