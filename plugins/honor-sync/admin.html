@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>王者营地绑定 · 本机管理</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#090d19;color:#ecf2ff}
+    body{max-width:640px;margin:5vh auto;padding:24px}
+    h1{font-size:2rem}section{background:#151c30;border:1px solid #35415b;border-radius:18px;padding:24px;margin:20px 0}
+    button,input{font:inherit;border-radius:10px;padding:10px 14px}button{background:#81f4d7;color:#0a1830;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    input{background:#090d19;color:white;border:1px solid #596782;max-width:100%}img{display:block;background:white;padding:12px;width:220px;height:220px;margin:20px 0}
+    p{color:#b8c6df}#message,#sync-message{color:#aaf2df}
+  </style>
+</head>
+<body>
+  <h1>王者营地绑定</h1>
+  <p>此管理页只监听本机。扫码后，登录态保存在插件的 data 目录，不会写入公开站点。</p>
+  <section>
+    <h2>1. 微信扫码登录</h2>
+    <p id="account">正在检查绑定状态…</p>
+    <button id="start" type="button">生成登录二维码</button>
+    <img id="qr" alt="王者营地微信登录二维码" hidden>
+    <p id="message" role="status"></p>
+  </section>
+  <section>
+    <h2>2. 同步战绩</h2>
+    <p>默认使用扫码账号的营地 ID；如需查询该账号可见的其他角色，请填写目标营地 ID。</p>
+    <input id="camp-id" inputmode="numeric" pattern="[0-9]{5,15}" aria-label="营地 ID，可留空">
+    <button id="sync" type="button">同步到个人站快照</button>
+    <p id="sync-message" role="status"></p>
+  </section>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

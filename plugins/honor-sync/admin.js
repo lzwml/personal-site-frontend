@@ -1,0 +1,65 @@
+const account = document.querySelector('#account');
+const start = document.querySelector('#start');
+const qr = document.querySelector('#qr');
+const message = document.querySelector('#message');
+const sync = document.querySelector('#sync');
+const syncMessage = document.querySelector('#sync-message');
+let timer;
+
+async function api(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+  return result;
+}
+
+async function status() {
+  const result = await api('/api/status');
+  account.textContent = result.loggedIn
+    ? `已绑定：${result.nickname || '营地账号'}（${result.userId}）`
+    : '尚未绑定王者营地账号。';
+}
+
+start.addEventListener('click', async () => {
+  clearTimeout(timer);
+  start.disabled = true;
+  message.textContent = '正在生成二维码…';
+  try {
+    const session = await api('/api/login/start', {});
+    qr.src = session.qr.startsWith('data:') ? session.qr : `data:image/png;base64,${session.qr}`;
+    qr.hidden = false;
+    message.textContent = '请用微信扫码，并在手机上确认。';
+    async function poll() {
+      try {
+        const result = await api('/api/login/poll', { taskId: session.taskId });
+        if (result.status === 'scanned') message.textContent = '已扫码，请在手机上确认。';
+        if (result.status === 'success') {
+          qr.hidden = true; start.disabled = false;
+          message.textContent = '绑定成功。'; await status();
+          return;
+        }
+        if (['expired', 'canceled', 'error'].includes(result.status)) {
+          qr.hidden = true; start.disabled = false;
+          message.textContent = result.message || '二维码已失效，请重新生成。';
+          return;
+        }
+        timer = setTimeout(poll, 2500);
+      } catch (error) { start.disabled = false; message.textContent = error.message; }
+    }
+    timer = setTimeout(poll, 2500);
+  } catch (error) { start.disabled = false; message.textContent = error.message; }
+});
+
+sync.addEventListener('click', async () => {
+  sync.disabled = true;
+  syncMessage.textContent = '正在同步战绩…';
+  try {
+    const result = await api('/api/sync', { campId: document.querySelector('#camp-id').value.trim() });
+    syncMessage.textContent = `完成：已生成 ${result.count} 场对局的快照。`;
+  } catch (error) { syncMessage.textContent = `同步失败：${error.message}`; }
+  finally { sync.disabled = false; }
+});
+
+status().catch(error => { account.textContent = error.message; });

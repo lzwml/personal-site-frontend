@@ -12,7 +12,7 @@ Home, content, projects, lab, and now are separate HTML pages. The lab visualize
 
 The Honor of Kings experiment at `honor.html` accepts a local JSON file and derives a match count, win rate, favorite hero, and recent match list. `honor.sample.json` contains fictional data. The import stays in browser memory and makes no account request. A private export can use the schema below; real personal data must stay out of this public repository.
 
-An optional [Honor sync plugin](plugins/honor-sync/README.md) converts data from a self-hosted, unofficial match dashboard into `honor.data.json`. The file is gitignored and automatically displayed when present. No login token is placed in frontend code.
+An optional [Honor sync plugin](plugins/honor-sync/README.md) provides local QR binding with Honor Camp and writes `honor.data.json`. The file is gitignored and automatically displayed when present. No login token is placed in frontend code. It can also convert data from an existing self-hosted match dashboard.
 
 ```json
 {

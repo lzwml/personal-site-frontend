@@ -1,3 +1,5 @@
 *.private.json
 private-data/
 honor.data.json
+plugins/honor-sync/data/
+plugins/honor-sync/node_modules/

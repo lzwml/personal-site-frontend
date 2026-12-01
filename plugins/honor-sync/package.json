@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "sync": "node sync.js",
-    "test": "node --test"
+    "camp": "tsx server.ts",
+    "test": "tsx --test adapter.test.js camp.test.ts"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=20" },
+  "dependencies": { "tsx": "^4.23.1" }
 }

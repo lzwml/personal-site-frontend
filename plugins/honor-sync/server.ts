@@ -1,0 +1,86 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createWechatLoginSession, pollWechatLoginOnce } from './vendor/camp/wechat-login';
+import { getCampAuthStatus, readCampAuth, writeCampAuth } from './vendor/camp/auth-store';
+import { syncCampMatches } from './camp';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const port = Number(process.env.HONOR_CAMP_PORT || 4175);
+const output = process.env.HONOR_OUTPUT || resolve(here, '../../honor.data.json');
+const allowedHost = `127.0.0.1:${port}`;
+let busy = false;
+
+function json(res: ServerResponse, status: number, data: unknown) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(JSON.stringify(data));
+}
+
+async function body(req: IncomingMessage) {
+  let raw = '';
+  for await (const part of req) {
+    raw += part.toString();
+    if (raw.length > 1024) throw new Error('请求过大。');
+  }
+  return JSON.parse(raw || '{}') as Record<string, unknown>;
+}
+
+const server = createServer(async (req, res) => {
+  const origin = `http://${allowedHost}`;
+  if (req.headers.host !== allowedHost || (req.method === 'POST' && req.headers.origin !== origin)) {
+    return json(res, 403, { error: '仅允许本机管理页面访问。' });
+  }
+  try {
+    const path = new URL(req.url || '/', origin).pathname;
+    if (req.method === 'GET' && path === '/') {
+      const html = await readFile(resolve(here, 'admin.html'));
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'",
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return res.end(html);
+    }
+    if (req.method === 'GET' && path === '/admin.js') {
+      const js = await readFile(resolve(here, 'admin.js'));
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(js);
+    }
+    if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
+    if (req.method === 'POST' && path === '/api/login/start') {
+      const session = await createWechatLoginSession();
+      return json(res, 200, { taskId: session.taskId, qr: session.qrcodeBase64, expiresAt: session.expiresAt });
+    }
+    if (req.method === 'POST' && path === '/api/login/poll') {
+      const { taskId } = await body(req);
+      if (typeof taskId !== 'string' || !/^[0-9a-f-]{36}$/i.test(taskId)) return json(res, 400, { error: '扫码会话无效。' });
+      const result = await pollWechatLoginOnce(taskId);
+      if (result.status === 'success') {
+        writeCampAuth(result.account);
+        return json(res, 200, { status: 'success', account: getCampAuthStatus() });
+      }
+      return json(res, 200, result);
+    }
+    if (req.method === 'POST' && path === '/api/sync') {
+      if (busy) return json(res, 409, { error: '同步正在进行。' });
+      const { campId } = await body(req);
+      const id = String(campId || readCampAuth()?.userId || '').trim();
+      busy = true;
+      try { return json(res, 200, await syncCampMatches(id, output)); }
+      finally { busy = false; }
+    }
+    json(res, 404, { error: '页面不存在。' });
+  } catch (error) {
+    json(res, 500, { error: error instanceof Error ? error.message : '操作失败。' });
+  }
+});
+
+server.listen(port, '127.0.0.1', () => {
+  console.log(`王者营地插件管理页：http://127.0.0.1:${port}/`);
+});
