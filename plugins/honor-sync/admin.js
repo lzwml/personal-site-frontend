@@ -29,13 +29,13 @@ async function beginLogin(platform) {
   startQq.disabled = true;
   message.textContent = '正在生成二维码…';
   try {
-    const session = await api(platform === 'qq' ? '/api/qq/start' : '/api/login/start', {});
+    const session = await api(platform === 'qq' ? 'api/qq/start' : 'api/login/start', {});
     qr.src = session.qr.startsWith('data:') ? session.qr : `data:image/png;base64,${session.qr}`;
     qr.hidden = false;
     message.textContent = `请用${platform === 'qq' ? '手机 QQ' : '微信'}扫码，并在手机上确认。`;
     async function poll() {
       try {
-        const result = await api(platform === 'qq' ? '/api/qq/poll' : '/api/login/poll', { taskId: session.taskId });
+        const result = await api(platform === 'qq' ? 'api/qq/poll' : 'api/login/poll', { taskId: session.taskId });
         if (result.status === 'scanned') message.textContent = '已扫码，请在手机上确认。';
         if (result.message && !['error', 'expired', 'canceled'].includes(result.status)) message.textContent = result.message;
         if (result.status === 'success') {
