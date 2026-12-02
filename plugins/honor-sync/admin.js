@@ -17,7 +17,7 @@ async function api(path, data) {
 }
 
 async function status() {
-  const result = await api('/api/status');
+  const result = await api('api/status');
   account.textContent = result.accounts?.length
     ? `已绑定：${result.accounts.map(item => `${item.loginPlatform === 'qq' ? 'QQ' : '微信'} ${item.nickname || '营地账号'}（${item.userId}）`).join('；')}`
     : '尚未绑定王者营地账号。';
@@ -32,7 +32,7 @@ async function beginLogin(platform) {
     const session = await api(platform === 'qq' ? '/api/qq/start' : '/api/login/start', {});
     qr.src = session.qr.startsWith('data:') ? session.qr : `data:image/png;base64,${session.qr}`;
     qr.hidden = false;
-    message.textContent = '请用微信扫码，并在手机上确认。';
+    message.textContent = `请用${platform === 'qq' ? '手机 QQ' : '微信'}扫码，并在手机上确认。`;
     async function poll() {
       try {
         const result = await api(platform === 'qq' ? '/api/qq/poll' : '/api/login/poll', { taskId: session.taskId });
@@ -63,8 +63,8 @@ sync.addEventListener('click', async () => {
   sync.disabled = true;
   syncMessage.textContent = '正在同步战绩…';
   try {
-    const result = await api('/api/sync', { campId: document.querySelector('#camp-id').value.trim() });
-    syncMessage.textContent = `完成：已生成 ${result.count} 场对局的快照。`;
+    const result = await api('api/sync', { campId: document.querySelector('#camp-id').value.trim() });
+    syncMessage.textContent = `完成：已在服务器私有目录生成 ${result.count} 场对局的快照，尚未公开。`;
   } catch (error) { syncMessage.textContent = `同步失败：${error.message}`; }
   finally { sync.disabled = false; }
 });

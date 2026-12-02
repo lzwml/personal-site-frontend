@@ -110,7 +110,7 @@ sampleButton.addEventListener('click', async () => {
 async function loadSyncedData() {
   try {
     const response = await fetch('honor.data.json', { cache: 'no-store' });
-    if (response.status === 404) return;
+    if (response.status === 404) { status.textContent = '尚未发布真实战绩。你可以导入 JSON 或查看示例。'; return; }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     await loadJson(await response.text());
     if (!dashboard.hidden) status.textContent = '正在显示已同步的战绩快照。';

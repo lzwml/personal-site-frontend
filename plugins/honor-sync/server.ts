@@ -11,6 +11,8 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.HONOR_CAMP_PORT || 4175);
 const output = process.env.HONOR_OUTPUT || resolve(here, '../../honor.data.json');
 const allowedHost = `127.0.0.1:${port}`;
+const publicOrigin = process.env.HONOR_PUBLIC_ORIGIN || '';
+const publicHost = publicOrigin ? new URL(publicOrigin).host : '';
 let busy = false;
 
 function json(res: ServerResponse, status: number, data: unknown) {
@@ -33,7 +35,8 @@ async function body(req: IncomingMessage) {
 
 const server = createServer(async (req, res) => {
   const origin = `http://${allowedHost}`;
-  if (req.headers.host !== allowedHost || (req.method === 'POST' && req.headers.origin !== origin)) {
+  const requestOrigin = req.headers.host === allowedHost ? origin : req.headers.host === publicHost ? publicOrigin : '';
+  if (!requestOrigin || (req.method === 'POST' && req.headers.origin !== requestOrigin)) {
     return json(res, 403, { error: '仅允许本机管理页面访问。' });
   }
   try {

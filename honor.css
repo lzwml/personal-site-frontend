@@ -35,3 +35,14 @@
 .lab-module:hover{border-color:#d8c5ff;background:#302767}.lab-module small{color:#a9bfca;line-height:1.5}
 @media(max-width:850px){.import-panel{align-items:start;flex-direction:column}.honor-head{align-items:start;flex-direction:column}.stat-grid{gap:.6rem}}
 @media(max-width:600px){.honor-page{padding-top:2rem}.honor-head{margin:2.5rem 0}.import-panel,.honor-dashboard{padding:1.3rem}.stat-grid{grid-template-columns:1fr 1fr}.stat-grid>div:last-child{grid-column:1/-1}.match-row{grid-template-columns:70px 1fr;gap:.7rem}.match-kda{grid-column:2}}
+
+.honor-settings-link{display:inline-flex;align-items:center;gap:.6rem;border:1px solid #ac93e8;color:#f5eaff;border-radius:12px;padding:.8rem 1.1rem;text-decoration:none;font-weight:700;white-space:nowrap;transition:background .2s,border-color .2s}
+.honor-settings-link:hover,.honor-settings-link:focus-visible{background:#37336a;border-color:#e6d7ff}
+.honor-settings-link:focus-visible,.binding-panel a:focus-visible{outline:3px solid #7be0e3;outline-offset:3px}
+.binding-panel{display:flex;align-items:center;justify-content:space-between;gap:2rem;border:1px solid #687caa;background:#1b2954;border-radius:18px;padding:1.6rem 2rem;margin-bottom:1rem}
+.binding-panel h2{font-size:1.3rem;margin:0 0 .4rem}
+.binding-panel p{color:#d4dcf3;line-height:1.7;margin:0;max-width:42rem}
+.binding-panel a{flex-shrink:0;background:#80ece1;color:#10263c;border-radius:10px;padding:.8rem 1rem;text-decoration:none;font-weight:700}
+.binding-panel a:hover{background:#adfff2}
+@media(max-width:850px){.binding-panel{align-items:start;flex-direction:column}}
+@media(max-width:600px){.binding-panel{padding:1.3rem}.honor-settings-link{white-space:normal}}

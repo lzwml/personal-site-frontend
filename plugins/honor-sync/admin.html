@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>王者营地绑定 · 本机管理</title>
+  <title>王者营地绑定 · 个人站设置</title>
   <style>
     :root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#090d19;color:#ecf2ff}
     body{max-width:640px;margin:5vh auto;padding:24px}
@@ -15,7 +15,7 @@
 </head>
 <body>
   <h1>王者营地绑定</h1>
-  <p>此管理页只监听本机。扫码后，登录态保存在插件的 data 目录，不会写入公开站点。</p>
+  <p>此设置页需要管理员验证。扫码登录态保存在服务器私有目录，不会写入公开站点。</p>
   <section>
     <h2>1. 扫码登录</h2>
     <p id="account">正在检查绑定状态…</p>
@@ -28,9 +28,9 @@
     <h2>2. 同步战绩</h2>
     <p>默认使用扫码账号的营地 ID；如需查询该账号可见的其他角色，请填写目标营地 ID。</p>
     <input id="camp-id" inputmode="numeric" pattern="[0-9]{5,15}" aria-label="营地 ID，可留空">
-    <button id="sync" type="button">同步到个人站快照</button>
-    <p id="sync-message" role="status"></p>
+    <button id="sync" type="button">生成私有战绩快照</button>
+    <p id="sync-message" role="status"></p><p>快照仅保存在服务器上，确认公开范围后才会发布到网站。</p>
   </section>
-  <script src="/admin.js" defer></script>
+  <script src="admin.js" defer></script>
 </body>
 </html>

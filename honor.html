@@ -22,11 +22,15 @@
     <div class="honor-shell">
       <a class="back-link" href="lab.html">返回实验页</a>
       <header class="honor-head">
-        <div><h1>王者战绩</h1><p>展示已同步的战绩快照，也可以在浏览器里导入本地文件。</p></div>
-        <span class="honor-state">独立数据插件</span>
+        <div><h1>王者战绩</h1><p>查看已发布的战绩快照，或在当前浏览器中导入 JSON 文件。</p></div>
+        <a class="honor-settings-link" href="settings/">设置与绑定 <span aria-hidden="true">↗</span></a>
       </header>
+      <section class="binding-panel" aria-labelledby="binding-title">
+        <div><h2 id="binding-title">账号绑定</h2><p>站长可在受保护的设置页用 QQ 或微信扫码，绑定王者营地账号并生成私有战绩快照。</p></div>
+        <a href="settings/">进入管理员设置</a>
+      </section>
       <section class="import-panel" aria-labelledby="import-title">
-        <div><h2 id="import-title">导入战绩</h2><p>选择符合页面格式的 JSON，或用示例数据体验展示效果。文件只在当前浏览器标签中读取。</p></div>
+        <div><h2 id="import-title">本地导入战绩</h2><p>选择符合页面格式的 JSON，或用示例数据体验展示效果。文件只在当前浏览器标签中读取。</p></div>
         <div class="import-actions"><label class="import-button" for="honor-file">选择 JSON 文件</label><input id="honor-file" type="file" accept=".json,application/json"><button id="load-sample" type="button">查看示例</button></div>
       </section>
       <p class="status-message" id="honor-status" role="status">尚未加载战绩数据。</p>
@@ -36,7 +40,7 @@
         <div class="matches-head"><h2>最近对局</h2><span id="match-count"></span></div>
         <div class="match-list" id="match-list"></div>
       </section>
-      <section class="honor-note"><h2>接入状态</h2><p>数据插件可从自托管王者战绩看板生成快照；未配置时仍可手动导入。目前尚未查到面向个人站开放的王者营地战绩 API。</p></section>
+      <section class="honor-note"><h2>接入状态</h2><p>管理员绑定 QQ 或微信后，可在设置页生成服务器私有快照。真实战绩只有在确认公开后才会出现在这里；访客仍可查看示例或在自己的浏览器中导入 JSON。</p></section>
     </div>
   </main>
   <footer class="footer"><div><strong>你的名字<span class="brand-dot">.</span></strong><span>一个仍在生长的个人站</span></div><p>设计预览 · 名称、内容与域名待确认</p><a href="index.html#top">回到顶部</a></footer>
