@@ -25,12 +25,8 @@ function browserPath() {
 type QqSession = { browser: Browser; page: Page; status: 'waiting' | 'scanned' | 'success' | 'error' | 'expired'; message?: string; campId?: string; phase?: string; events: string[]; expiresAt: number };
 
 export function captureCode(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname !== 'tauth.qq.com' || !['auth:', 'https:'].includes(parsed.protocol)) return null;
-    return parsed.searchParams.get('code');
-  }
-  catch { return null; }
+  if (!url.startsWith('auth://') && !url.includes('tauth.qq.com')) return null;
+  return /[?&]code=([0-9A-Za-z]+)/.exec(url)?.[1] || null;
 }
 
 async function exchangeCode(code: string) {
@@ -106,7 +102,7 @@ export async function createQqLoginSession() {
     try {
       const parsed = new URL(url);
       if (['openmobile.qq.com', 'tauth.qq.com', 'ssl.ptlogin2.qq.com'].includes(parsed.hostname)) {
-        session.events.push(`${event} ${parsed.protocol}//${parsed.hostname}${parsed.pathname}`);
+        session.events.push(`${event} ${parsed.protocol}//${parsed.hostname}${parsed.pathname} keys=${[...parsed.searchParams.keys()].join(',')}`);
         if (session.events.length > 20) session.events.shift();
       }
     } catch { /* ignore unparseable browser URLs */ }
@@ -130,7 +126,19 @@ export async function createQqLoginSession() {
   };
   page.on('request', request => onUrl(request.url(), 'request'));
   page.on('requestfailed', request => onUrl(request.url(), 'failed'));
-  page.on('response', response => onUrl(response.url(), 'response'));
+  page.on('response', response => {
+    onUrl(response.url(), 'response');
+    const location = response.headers()['location'];
+    if (location) onUrl(location, 'redirect-location');
+    if (response.url().includes('/oauth2.0/m_authlist')) {
+      void response.text().then(body => {
+        session.events.push(`authlist-body bytes=${body.length} tauth=${body.includes('tauth.qq.com')} code=${body.includes('code=')}`);
+        if (session.events.length > 20) session.events.shift();
+        const match = body.match(/auth:\/\/tauth\.qq\.com\/\?code=[0-9A-Za-z]+/);
+        if (match) onUrl(match[0], 'response-body');
+      }).catch(() => {});
+    }
+  });
   page.on('framenavigated', frame => onUrl(frame.url(), 'frame'));
   page.on('popup', popup => {
     popup.on('request', request => onUrl(request.url(), 'popup-request'));
@@ -141,6 +149,12 @@ export async function createQqLoginSession() {
     await cdp.send('Page.enable');
     await cdp.send('Network.enable');
     cdp.on('Page.frameRequestedNavigation', event => onUrl(event.url, 'cdp-frame'));
+    cdp.on('Page.frameStartedNavigating', event => onUrl(event.url, 'cdp-start'));
+    cdp.on('Page.frameScheduledNavigation', event => onUrl(event.url, 'cdp-scheduled'));
+    cdp.on('Page.frameNavigated', event => {
+      onUrl(event.frame.url, 'cdp-navigated');
+      if (event.frame.unreachableUrl) onUrl(event.frame.unreachableUrl, 'cdp-unreachable');
+    });
     cdp.on('Page.windowOpen', event => onUrl(event.url, 'cdp-window'));
     cdp.on('Network.requestWillBeSent', event => onUrl(event.request.url, 'cdp-request'));
     await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
