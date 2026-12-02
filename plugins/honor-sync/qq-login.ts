@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import { existsSync } from 'node:fs';
+import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import { buildSpecialEncodeParam, decodeEncodeRes } from './vendor/camp/wechat-login';
 import { writeCampAuth } from './vendor/camp/auth-store';
 
@@ -9,6 +10,17 @@ const LOGIN_URL = `https://openmobile.qq.com/oauth2.0/m_authorize?client_id=${AP
 const QR_UA = 'Mozilla/5.0 (Linux; Android 15; V2366GA Build/V417IR; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/110.0.5481.154 Safari/537.36 tencent_game_emulator';
 const SIGNING_KEY = 'yyb@cloud_game:CQ8FA#';
 const sessions = new Map<string, QqSession>();
+
+function browserPath() {
+  const candidates = [process.env.HONOR_BROWSER_PATH,
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    '/usr/bin/microsoft-edge', '/usr/bin/google-chrome', '/usr/bin/chromium'];
+  const found = candidates.find(path => path && existsSync(path));
+  if (!found) throw new Error('未找到 Chrome 或 Edge，请设置 HONOR_BROWSER_PATH。');
+  return found;
+}
 
 type QqSession = { browser: Browser; page: Page; status: 'waiting' | 'scanned' | 'success' | 'error' | 'expired'; message?: string; campId?: string; phase?: string; events: string[]; expiresAt: number };
 
@@ -75,9 +87,10 @@ async function loginCamp(tokens: Awaited<ReturnType<typeof exchangeCode>>) {
 }
 
 export async function createQqLoginSession() {
-  const browser = await chromium.launch({ channel: 'msedge', headless: true, executablePath: process.env.HONOR_BROWSER_PATH || undefined });
-  const context = await browser.newContext({ userAgent: QR_UA, viewport: { width: 420, height: 760 }, isMobile: true, deviceScaleFactor: 1 });
-  const page = await context.newPage();
+  const browser = await puppeteer.launch({ headless: true, executablePath: browserPath() });
+  const page = await browser.newPage();
+  await page.setUserAgent(QR_UA);
+  await page.setViewport({ width: 420, height: 760, isMobile: true, deviceScaleFactor: 1 });
   const taskId = crypto.randomUUID();
   const session: QqSession = { browser, page, status: 'waiting', events: [], expiresAt: Date.now() + 180000 };
   sessions.set(taskId, session);
@@ -119,12 +132,12 @@ export async function createQqLoginSession() {
   page.on('requestfailed', request => onUrl(request.url(), 'failed'));
   page.on('response', response => onUrl(response.url(), 'response'));
   page.on('framenavigated', frame => onUrl(frame.url(), 'frame'));
-  context.on('page', popup => {
+  page.on('popup', popup => {
     popup.on('request', request => onUrl(request.url(), 'popup-request'));
     popup.on('framenavigated', frame => onUrl(frame.url(), 'popup-frame'));
   });
   try {
-    const cdp = await context.newCDPSession(page);
+    const cdp = await page.createCDPSession();
     await cdp.send('Page.enable');
     await cdp.send('Network.enable');
     cdp.on('Page.frameRequestedNavigation', event => onUrl(event.url, 'cdp-frame'));
@@ -132,11 +145,11 @@ export async function createQqLoginSession() {
     cdp.on('Network.requestWillBeSent', event => onUrl(event.request.url, 'cdp-request'));
     await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const selector = '#qrlogin_img, .qrlogin_img, img[src*="ptqrshow"], img[src*="qrcode"], canvas#qrlogin_canvas, .qrlogin canvas';
-    const qr = page.locator(selector).first();
-    await qr.waitFor({ state: 'visible', timeout: 60000 });
+    const qr = await page.waitForSelector(selector, { visible: true, timeout: 60000 });
+    if (!qr) throw new Error('QQ 登录页未出现二维码。');
     let image: Buffer | null = null;
     for (let attempt = 0; attempt < 20; attempt++) {
-      image = await qr.screenshot({ type: 'png', timeout: 15000 });
+      image = Buffer.from(await qr.screenshot({ type: 'png' }));
       if (image.length > 1000) break;
       await new Promise(resolve => setTimeout(resolve, 500));
     }
