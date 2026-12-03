@@ -15,7 +15,7 @@
 
 ## 验证与交付
 
-- 服务器运行 `python3 /home/admin/.personal-docs-check.py`：47 处仓库内 Markdown 链接均存在。
+- 服务器运行 `python3 scripts/check-docs.py`：仓库内相对 Markdown 链接均存在。
 - 服务器运行 `git diff --cached --check`：通过。
 - 根目录旧文档已改为跳转；页面、插件、部署脚本和线上服务未变。此变更无需重新部署站点。
 - GitHub PR 与合并结果由仓库记录；本文件保留设计和检查证据。
