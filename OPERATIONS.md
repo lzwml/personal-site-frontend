@@ -7,7 +7,7 @@
 - 阿里云轻量应用服务器：华东 1（杭州），公网地址 `121.43.229.40`，实例 ID `eb93644dfcb9404a9f1b5c30beb732cc`。
 - 连接方式：本机已配置阿里云 Workbench CLI，产品 `swas`、区域 `cn-hangzhou`。使用现有登录配置，不在仓库保存认证信息。
 - 服务器工作仓库：`/home/admin/personal-site`，当前分支 `codex/honor-stats`。
-- 静态发布脚本：`/home/admin/deploy-personal-site.sh`；发布目录 `/var/www/personal-releases/`，当前站点软链接 `/var/www/personal`。
+- 静态发布脚本：`/home/admin/personal-site/deploy/site.sh`（旧路径为兼容软链接）；发布目录 `/var/www/personal-releases/`，当前站点软链接 `/var/www/personal`。
 - 公开站点：`https://121.43.229.40/personal/`；战绩页 `/personal/honor.html`；公开数据 `/personal/honor.data.json`。
 - 管理页：`/personal/settings/`，受 Nginx Basic Auth 保护；私有预览 `/personal/settings/preview/`。
 - 插件服务：`honor-sync.service`，仅监听服务器本机 `127.0.0.1:4175`，由 Nginx 转发管理路径。
@@ -21,11 +21,12 @@
 git -C /home/admin/personal-site status --short
 git -C /home/admin/personal-site diff --check
 /home/admin/.local/node-v26.14.0-linux-x64/bin/node --check /home/admin/personal-site/honor.js
-bash /home/admin/deploy-personal-site.sh
+bash /home/admin/personal-site/deploy/site.sh --check
+bash /home/admin/personal-site/deploy/site.sh
 systemctl is-active honor-sync.service
 ```
 
-发布脚本创建时间戳目录，切换 `/var/www/personal` 软链接，并运行 `nginx -t` 后重载 Nginx。公开战绩 JSON 存放在独立目录，不随静态发布覆盖。
+发布脚本先运行 `nginx -t`，再创建时间戳目录并原子切换 `/var/www/personal` 软链接，最后重载 Nginx；它不改写 Nginx 配置。配置参考见 `deploy/`。公开战绩 JSON 存放在独立目录，不随静态发布覆盖。
 
 ## 回滚与同步
 

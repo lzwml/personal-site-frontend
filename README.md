@@ -1,6 +1,6 @@
 # 个人站
 
-这是部署在阿里云的个人站，包含内容、项目、实验、近况和王者荣耀战绩页面。视觉方向见 [DESIGN.md](DESIGN.md)，当前功能与待办见 [PROJECT.md](PROJECT.md)，服务器操作见 [OPERATIONS.md](OPERATIONS.md)。协作约定见 [AGENTS.md](AGENTS.md)。
+这是部署在阿里云的个人站，包含内容、项目、实验、近况和王者荣耀战绩页面。视觉方向见 [DESIGN.md](DESIGN.md)，当前功能与待办见 [PROJECT.md](PROJECT.md)，服务器操作见 [OPERATIONS.md](OPERATIONS.md)，版本化发布入口见 [deploy/](deploy/README.md)。协作约定见 [AGENTS.md](AGENTS.md)。
 
 ## 页面与数据
 

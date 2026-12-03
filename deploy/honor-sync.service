@@ -1,0 +1,19 @@
+[Unit]
+Description=Personal site Honor of Kings binding service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+WorkingDirectory=/home/admin/personal-site/plugins/honor-sync
+Environment=PATH=/home/admin/.local/node-v26.14.0-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=HONOR_PUBLIC_ORIGIN=https://121.43.229.40
+Environment=HONOR_PUBLIC_OUTPUT=/var/www/personal-data/honor.data.json
+ExecStart=/home/admin/.local/node-v26.14.0-linux-x64/bin/npm run camp
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
