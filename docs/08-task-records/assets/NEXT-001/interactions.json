@@ -1,0 +1,157 @@
+{
+  "capturedAt": "2026-12-03T08:37:27.166Z",
+  "checks": [
+    {
+      "name": "hero pointer tilt",
+      "pass": true
+    },
+    {
+      "name": "hero pointer reset",
+      "pass": true
+    },
+    {
+      "name": "hero reduced motion",
+      "pass": true
+    },
+    {
+      "name": "content filter all",
+      "pass": true,
+      "detail": {
+        "selected": "all",
+        "visible": [
+          "audio android",
+          "graphics android",
+          "audio android"
+        ]
+      }
+    },
+    {
+      "name": "content filter android",
+      "pass": true,
+      "detail": {
+        "selected": "android",
+        "visible": [
+          "audio android",
+          "graphics android",
+          "audio android"
+        ]
+      }
+    },
+    {
+      "name": "content filter audio",
+      "pass": true,
+      "detail": {
+        "selected": "audio",
+        "visible": [
+          "audio android",
+          "audio android"
+        ]
+      }
+    },
+    {
+      "name": "content filter graphics",
+      "pass": true,
+      "detail": {
+        "selected": "graphics",
+        "visible": [
+          "graphics android"
+        ]
+      }
+    },
+    {
+      "name": "42 visualizer bars",
+      "pass": true
+    },
+    {
+      "name": "visualizer starts",
+      "pass": true
+    },
+    {
+      "name": "visualizer pauses",
+      "pass": true
+    },
+    {
+      "name": "initial pagination 20",
+      "pass": true
+    },
+    {
+      "name": "pagination 40",
+      "pass": true
+    },
+    {
+      "name": "result win",
+      "pass": true
+    },
+    {
+      "name": "result loss",
+      "pass": true
+    },
+    {
+      "name": "hero filter",
+      "pass": true
+    },
+    {
+      "name": "mode filter",
+      "pass": true
+    },
+    {
+      "name": "sample explicitly labeled",
+      "pass": true
+    },
+    {
+      "name": "invalid import error",
+      "pass": true
+    },
+    {
+      "name": "12 release hashes match source",
+      "pass": true
+    }
+  ],
+  "mobileOverflow": {
+    "viewport": 390,
+    "scrollWidth": 587,
+    "elements": [
+      {
+        "tag": "DIV",
+        "class": "lab-copy",
+        "right": 587.390625
+      },
+      {
+        "tag": "H1",
+        "class": "",
+        "right": 587.390625
+      },
+      {
+        "tag": "P",
+        "class": "",
+        "right": 486.390625
+      },
+      {
+        "tag": "DIV",
+        "class": "lab-stage",
+        "right": 587.390625
+      },
+      {
+        "tag": "DIV",
+        "class": "visualizer",
+        "right": 587.390625
+      },
+      {
+        "tag": "DIV",
+        "class": "visualizer-bars",
+        "right": 554.390625
+      },
+      {
+        "tag": "SPAN",
+        "class": "",
+        "right": 398.390625
+      },
+      {
+        "tag": "SPAN",
+        "class": "",
+        "right": 410.390625
+      }
+    ]
+  },
+  "resources": "4\n               total        used        free      shared  buff/cache   available\nMem:            7270        1083        2814          37        3716        6187\nSwap:              0           0           0\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/vda3        69G  4.3G   62G   7% /\nactive\n"
+}
