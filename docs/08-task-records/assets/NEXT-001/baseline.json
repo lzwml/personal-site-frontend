@@ -1,0 +1,835 @@
+{
+  "capturedAt": "2026-12-03T08:28:14.806Z",
+  "source": "5ff86b37d8f87f4282341d6a8972e3b8518285cd",
+  "release": "/var/www/personal-releases/20261203-113812",
+  "pages": [
+    {
+      "name": "index",
+      "width": 1440,
+      "status": 200,
+      "errors": [],
+      "title": "首页 · 个人站预览",
+      "heading": "把系统拆开，也把生活打开。",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "开始阅读",
+          "href": "content.html"
+        },
+        {
+          "text": "逛逛实验室",
+          "href": "lab.html"
+        },
+        {
+          "text": "阅读笔记",
+          "href": "content.html"
+        },
+        {
+          "text": "看看作品",
+          "href": "projects.html"
+        },
+        {
+          "text": "探索新东西",
+          "href": "lab.html"
+        },
+        {
+          "text": "阅读内容技术笔记、学习路径与未来的随笔。",
+          "href": "content.html"
+        },
+        {
+          "text": "制作项目作品、过程和可以体验的成果。",
+          "href": "projects.html"
+        },
+        {
+          "text": "试验实验数据、声音和好玩的交互。",
+          "href": "lab.html"
+        },
+        {
+          "text": "此刻近况正在做的事，经过挑选后公开。",
+          "href": "now.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "name": "content",
+      "width": 1440,
+      "status": 200,
+      "errors": [],
+      "title": "内容 · 个人站预览",
+      "heading": "在读，在写，在理解",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "全部",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "Android 系统",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "音频",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "图形",
+          "type": "button"
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "width": 1440,
+      "status": 200,
+      "errors": [],
+      "title": "项目 · 个人站预览",
+      "heading": "做过的东西，留下过程",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "访问现有学习站 ↗",
+          "href": "http://121.43.229.40/"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "name": "lab",
+      "width": 1440,
+      "status": 200,
+      "errors": [],
+      "title": "实验 · 个人站预览",
+      "heading": "好奇心，可以有很多形状。",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "♛王者战绩本地导入与展示原型",
+          "href": "honor.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "id": "play-bars",
+          "text": "让画面动起来",
+          "type": "button"
+        }
+      ]
+    },
+    {
+      "name": "now",
+      "width": 1440,
+      "status": 200,
+      "errors": [],
+      "title": "近况 · 个人站预览",
+      "heading": "最近在做什么",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "name": "honor",
+      "width": 1440,
+      "status": 200,
+      "errors": [],
+      "title": "王者战绩 · 个人站预览",
+      "heading": "王者战绩",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "返回实验页",
+          "href": "lab.html"
+        },
+        {
+          "text": "设置与绑定 ↗",
+          "href": "settings/"
+        },
+        {
+          "text": "进入管理员设置",
+          "href": "settings/"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "全部",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "胜利",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "失败",
+          "type": "button"
+        },
+        {
+          "tag": "SELECT",
+          "id": "hero-filter",
+          "text": "全部英雄戈娅后羿伽罗铠老夫子李信刘禅卢雅那吕布马可波罗夏洛特项羽星葵亚连虞姬云缨",
+          "type": null
+        },
+        {
+          "tag": "SELECT",
+          "id": "mode-filter",
+          "text": "全部模式排位赛排位赛 三排排位赛 双排排位赛 五排王者峡谷",
+          "type": null
+        },
+        {
+          "tag": "BUTTON",
+          "id": "show-more",
+          "text": "显示更多对局",
+          "type": "button"
+        },
+        {
+          "tag": "INPUT",
+          "id": "honor-file",
+          "text": "",
+          "type": "file"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "load-sample",
+          "text": "查看示例",
+          "type": "button"
+        }
+      ],
+      "matches": "100"
+    },
+    {
+      "name": "index",
+      "width": 390,
+      "status": 200,
+      "errors": [],
+      "title": "首页 · 个人站预览",
+      "heading": "把系统拆开，也把生活打开。",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "开始阅读",
+          "href": "content.html"
+        },
+        {
+          "text": "逛逛实验室",
+          "href": "lab.html"
+        },
+        {
+          "text": "阅读笔记",
+          "href": "content.html"
+        },
+        {
+          "text": "看看作品",
+          "href": "projects.html"
+        },
+        {
+          "text": "探索新东西",
+          "href": "lab.html"
+        },
+        {
+          "text": "阅读内容技术笔记、学习路径与未来的随笔。",
+          "href": "content.html"
+        },
+        {
+          "text": "制作项目作品、过程和可以体验的成果。",
+          "href": "projects.html"
+        },
+        {
+          "text": "试验实验数据、声音和好玩的交互。",
+          "href": "lab.html"
+        },
+        {
+          "text": "此刻近况正在做的事，经过挑选后公开。",
+          "href": "now.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "name": "content",
+      "width": 390,
+      "status": 200,
+      "errors": [],
+      "title": "内容 · 个人站预览",
+      "heading": "在读，在写，在理解",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "全部",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "Android 系统",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "音频",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "图形",
+          "type": "button"
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "width": 390,
+      "status": 200,
+      "errors": [],
+      "title": "项目 · 个人站预览",
+      "heading": "做过的东西，留下过程",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "访问现有学习站 ↗",
+          "href": "http://121.43.229.40/"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "name": "lab",
+      "width": 390,
+      "status": 200,
+      "errors": [],
+      "title": "实验 · 个人站预览",
+      "heading": "好奇心，可以有很多形状。",
+      "overflow": true,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "♛王者战绩本地导入与展示原型",
+          "href": "honor.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "id": "play-bars",
+          "text": "让画面动起来",
+          "type": "button"
+        }
+      ]
+    },
+    {
+      "name": "now",
+      "width": 390,
+      "status": 200,
+      "errors": [],
+      "title": "近况 · 个人站预览",
+      "heading": "最近在做什么",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "name": "honor",
+      "width": 390,
+      "status": 200,
+      "errors": [],
+      "title": "王者战绩 · 个人站预览",
+      "heading": "王者战绩",
+      "overflow": false,
+      "links": [
+        {
+          "text": "跳到正文",
+          "href": "#main"
+        },
+        {
+          "text": "✳你的名字.",
+          "href": "index.html"
+        },
+        {
+          "text": "首页",
+          "href": "index.html"
+        },
+        {
+          "text": "内容",
+          "href": "content.html"
+        },
+        {
+          "text": "项目",
+          "href": "projects.html"
+        },
+        {
+          "text": "实验",
+          "href": "lab.html"
+        },
+        {
+          "text": "近况",
+          "href": "now.html"
+        },
+        {
+          "text": "返回实验页",
+          "href": "lab.html"
+        },
+        {
+          "text": "设置与绑定 ↗",
+          "href": "settings/"
+        },
+        {
+          "text": "进入管理员设置",
+          "href": "settings/"
+        },
+        {
+          "text": "回到顶部",
+          "href": "index.html#top"
+        }
+      ],
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "全部",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "胜利",
+          "type": "button"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "失败",
+          "type": "button"
+        },
+        {
+          "tag": "SELECT",
+          "id": "hero-filter",
+          "text": "全部英雄戈娅后羿伽罗铠老夫子李信刘禅卢雅那吕布马可波罗夏洛特项羽星葵亚连虞姬云缨",
+          "type": null
+        },
+        {
+          "tag": "SELECT",
+          "id": "mode-filter",
+          "text": "全部模式排位赛排位赛 三排排位赛 双排排位赛 五排王者峡谷",
+          "type": null
+        },
+        {
+          "tag": "BUTTON",
+          "id": "show-more",
+          "text": "显示更多对局",
+          "type": "button"
+        },
+        {
+          "tag": "INPUT",
+          "id": "honor-file",
+          "text": "",
+          "type": "file"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "load-sample",
+          "text": "查看示例",
+          "type": "button"
+        }
+      ],
+      "matches": "100"
+    }
+  ],
+  "routes": [
+    {
+      "path": "/personal/",
+      "status": 200,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/personal/settings/",
+      "status": 401,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/personal/settings/preview/",
+      "status": 401,
+      "type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/personal/honor.data.json",
+      "status": 200,
+      "type": "application/json"
+    }
+  ],
+  "releaseHashes": "253171ed36c96f7579f666e0a3437558a31b3876ca8d53b412487e340634375d  /var/www/personal-releases/20261203-113812/index.html\n6707611892748e54b418c6dd723a84d1af32359f62162830cc501f0bd7ae6e77  /var/www/personal-releases/20261203-113812/content.html\nd54954365ccf9b9c29f476dafd9cea772fd595e865ebca81cf49923355c8f8e2  /var/www/personal-releases/20261203-113812/projects.html\ncc2b7034cafa07b49382490adf37690709429aec7bec6e471d15ac6444d06908  /var/www/personal-releases/20261203-113812/lab.html\n69675c460e11652e433040ff11a1d20dfe1ebeb814d16dc65961ae0979869092  /var/www/personal-releases/20261203-113812/now.html\n9302d2e2fb636fdcbf12218a64d24615a22794d0dbacdf9d6d9cc8c9b6dc9ab7  /var/www/personal-releases/20261203-113812/honor.html\n5397dc8747055150bc75986af69d3265b650c13e8dc0aa1fb7b75b818a30aaf1  /var/www/personal-releases/20261203-113812/styles.css\nd201da3049fc82e76a6d84544b495a647273c32e9f9369554c6baca62cd962b0  /var/www/personal-releases/20261203-113812/modern.css\nfc2a638b2608fc87b302a81d45ac04b712b9bfd82dd7fcb4190a1d343038cf75  /var/www/personal-releases/20261203-113812/honor.css\na22007729ce4454d0d6a670b7850421b6023f93b80466f714481b785fe47470e  /var/www/personal-releases/20261203-113812/script.js\n670fdae121dbf0ed6e0a0a6ba56e65baa722adf2030b50863e367041ca5e8aaf  /var/www/personal-releases/20261203-113812/honor.js\n4253b5332ae8e7c4cf14464cefb773c6ce78fbed17d386b91fe222a6dd15b052  /var/www/personal-releases/20261203-113812/honor.sample.json\n",
+  "sourceHashes": "253171ed36c96f7579f666e0a3437558a31b3876ca8d53b412487e340634375d  /home/admin/personal-site/index.html\n6707611892748e54b418c6dd723a84d1af32359f62162830cc501f0bd7ae6e77  /home/admin/personal-site/content.html\nd54954365ccf9b9c29f476dafd9cea772fd595e865ebca81cf49923355c8f8e2  /home/admin/personal-site/projects.html\ncc2b7034cafa07b49382490adf37690709429aec7bec6e471d15ac6444d06908  /home/admin/personal-site/lab.html\n69675c460e11652e433040ff11a1d20dfe1ebeb814d16dc65961ae0979869092  /home/admin/personal-site/now.html\n9302d2e2fb636fdcbf12218a64d24615a22794d0dbacdf9d6d9cc8c9b6dc9ab7  /home/admin/personal-site/honor.html\n5397dc8747055150bc75986af69d3265b650c13e8dc0aa1fb7b75b818a30aaf1  /home/admin/personal-site/styles.css\nd201da3049fc82e76a6d84544b495a647273c32e9f9369554c6baca62cd962b0  /home/admin/personal-site/modern.css\nfc2a638b2608fc87b302a81d45ac04b712b9bfd82dd7fcb4190a1d343038cf75  /home/admin/personal-site/honor.css\na22007729ce4454d0d6a670b7850421b6023f93b80466f714481b785fe47470e  /home/admin/personal-site/script.js\n670fdae121dbf0ed6e0a0a6ba56e65baa722adf2030b50863e367041ca5e8aaf  /home/admin/personal-site/honor.js\n4253b5332ae8e7c4cf14464cefb773c6ce78fbed17d386b91fe222a6dd15b052  /home/admin/personal-site/honor.sample.json\n"
+}

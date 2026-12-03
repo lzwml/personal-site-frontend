@@ -4,3 +4,5 @@
 
 - [ADR-0001：仓库文档是持久上下文](ADR-0001-repository-knowledge.md)
 - [ADR-0002：王者快照公开与凭证隔离](ADR-0002-honor-public-snapshot.md)
+
+- [ADR-0003：分阶段采用 Next.js 与 HeroUI](ADR-0003-nextjs-heroui.md)
