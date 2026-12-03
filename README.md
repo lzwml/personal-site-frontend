@@ -1,30 +1,15 @@
-# Personal site frontend preview
+# 个人站
 
-A static, multi-page frontend design for a personal site. The public repository contains layout and interaction code only; article cards use illustrative placeholder copy.
+这是部署在阿里云的个人站，包含内容、项目、实验、近况和王者荣耀战绩页面。视觉方向见 [DESIGN.md](DESIGN.md)，当前功能与待办见 [PROJECT.md](PROJECT.md)，服务器操作见 [OPERATIONS.md](OPERATIONS.md)。协作约定见 [AGENTS.md](AGENTS.md)。
 
-## Preview
+## 页面与数据
 
-Run `python -m http.server 4173` in this directory, then open `http://localhost:4173/`.
+公开站点：[个人站](https://121.43.229.40/personal/) · [王者战绩](https://121.43.229.40/personal/honor.html)。站点采用多页静态前端；王者页默认读取服务器公开的 `honor.data.json`，也支持在浏览器中临时导入 JSON。真实数据快照和登录凭证均不进入 Git 仓库。
 
-## Pages
+[王者营地同步插件](plugins/honor-sync/README.md) 提供微信/QQ 扫码绑定、服务器保存登录态、手动同步和管理页。营地接口为非官方接口，当前最多同步约 100 场列表数据。用户已确认战绩快照可以公开；扫码凭证始终只留在服务器私有目录。
 
-Home, content, projects, lab, and now are separate HTML pages. The lab visualizer is a local visual demo and does not read any personal account data.
+## 开发
 
-The Honor of Kings experiment at `honor.html` accepts a local JSON file and derives a match count, win rate, favorite hero, and recent match list. `honor.sample.json` contains fictional data. The import stays in browser memory and makes no account request. A private export can use the schema below; real personal data must stay out of this public repository.
+以阿里云服务器 `/home/admin/personal-site` 为开发与部署工作副本。GitHub 分支 `codex/honor-stats` 保存代码和项目文档。新会话从本仓库的 `AGENTS.md`、`PROJECT.md`、`OPERATIONS.md` 读取上下文，更新功能时同步维护文档。
 
-An optional [Honor sync plugin](plugins/honor-sync/README.md) provides local QR binding with Honor Camp and writes `honor.data.json`. The file is gitignored and automatically displayed when present. No login token is placed in frontend code. It can also convert data from an existing self-hosted match dashboard.
-
-```json
-{
-  "updatedAt": "2026-12-01",
-  "player": { "displayName": "Name", "season": "Season", "rank": "Rank" },
-  "matches": [
-    { "playedAt": "2026-12-01 20:00", "mode": "Ranked", "hero": "Hero", "result": "win", "kills": 8, "deaths": 2, "assists": 9 }
-  ]
-}
-```
-
-## Before a public site launch
-
-Replace the temporary name and sample content, choose the domain, configure HTTPS, and connect a separate release workflow.
-
+页面可用静态服务预览；插件要求 Node.js 20 及以上。详细运行说明见插件文档。仓库中的 `honor.sample.json` 是虚构示例数据。
