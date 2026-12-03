@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="王者荣耀战绩的本地导入与展示原型。">
+  <meta name="description" content="王者荣耀战绩、英雄表现与对局走势。">
   <title>王者战绩 · 个人站预览</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="modern.css">
@@ -25,6 +25,28 @@
         <div><h1>王者战绩</h1><p>查看已发布的战绩快照，或在当前浏览器中导入 JSON 文件。</p></div>
         <a class="honor-settings-link" href="settings/">设置与绑定 <span aria-hidden="true">↗</span></a>
       </header>
+      <p class="status-message" id="honor-status" role="status">尚未加载战绩数据。</p>
+      <section class="honor-dashboard" id="honor-dashboard" hidden aria-label="战绩概览">
+        <div class="player-head"><div><span class="player-label">玩家记录</span><h2 id="player-name"></h2><p id="player-meta"></p></div><span id="data-updated"></span></div>
+        <div class="stat-grid"><div><span>对局</span><strong id="stat-matches">—</strong></div><div><span>胜率</span><strong id="stat-winrate">—</strong></div><div><span>常用英雄</span><strong id="stat-hero">—</strong></div><div><span>当前连胜</span><strong id="stat-streak">—</strong></div></div>
+        <section class="pulse-panel" aria-labelledby="pulse-title">
+          <div class="insight-heading"><div><h2 id="pulse-title">胜负脉冲</h2><p>按时间排列的最近 40 场，每一道光代表一场对局。</p></div><strong id="recent-winrate">—</strong></div>
+          <div class="pulse-bars" id="pulse-bars" role="img" aria-label="最近对局胜负走势"></div>
+          <div class="pulse-key"><span><i class="pulse-key-win"></i>胜利</span><span><i class="pulse-key-loss"></i>失败</span><span id="pulse-range"></span></div>
+        </section>
+        <div class="insight-grid">
+          <section class="hero-panel" aria-labelledby="hero-title"><div class="insight-heading"><div><h2 id="hero-title">英雄表现</h2><p>出场最多的英雄与对应胜率</p></div></div><div id="hero-leaders" class="hero-leaders"></div></section>
+          <section class="mode-panel" aria-labelledby="mode-title"><div class="insight-heading"><div><h2 id="mode-title">模式分布</h2><p>这些对局都发生在哪里</p></div></div><div id="mode-segments" class="mode-segments"></div><div id="mode-legend" class="mode-legend"></div></section>
+        </div>
+        <div class="matches-head"><h2>最近对局</h2><span id="match-count"></span></div>
+        <div class="match-controls" aria-label="筛选对局">
+          <div class="result-filters" role="group" aria-label="按结果筛选"><button type="button" data-result="all" aria-pressed="true">全部</button><button type="button" data-result="win" aria-pressed="false">胜利</button><button type="button" data-result="loss" aria-pressed="false">失败</button></div>
+          <label>英雄 <select id="hero-filter"><option value="all">全部英雄</option></select></label>
+          <label>模式 <select id="mode-filter"><option value="all">全部模式</option></select></label>
+        </div>
+        <div class="match-list" id="match-list"></div>
+        <button id="show-more" class="show-more" type="button" hidden>显示更多对局</button>
+      </section>
       <section class="binding-panel" aria-labelledby="binding-title">
         <div><h2 id="binding-title">账号绑定</h2><p>站长可在受保护的设置页用 QQ 或微信扫码绑定账号，并更新公开战绩。</p></div>
         <a href="settings/">进入管理员设置</a>
@@ -32,13 +54,6 @@
       <section class="import-panel" aria-labelledby="import-title">
         <div><h2 id="import-title">本地导入战绩</h2><p>选择符合页面格式的 JSON，或用示例数据体验展示效果。文件只在当前浏览器标签中读取。</p></div>
         <div class="import-actions"><label class="import-button" for="honor-file">选择 JSON 文件</label><input id="honor-file" type="file" accept=".json,application/json"><button id="load-sample" type="button">查看示例</button></div>
-      </section>
-      <p class="status-message" id="honor-status" role="status">尚未加载战绩数据。</p>
-      <section class="honor-dashboard" id="honor-dashboard" hidden aria-label="战绩概览">
-        <div class="player-head"><div><span class="player-label">玩家记录</span><h2 id="player-name"></h2><p id="player-meta"></p></div><span id="data-updated"></span></div>
-        <div class="stat-grid"><div><span>对局</span><strong id="stat-matches">—</strong></div><div><span>胜率</span><strong id="stat-winrate">—</strong></div><div><span>常用英雄</span><strong id="stat-hero">—</strong></div></div>
-        <div class="matches-head"><h2>最近对局</h2><span id="match-count"></span></div>
-        <div class="match-list" id="match-list"></div>
       </section>
       <section class="honor-note"><h2>接入状态</h2><p>本页默认显示已同步的真实战绩。站长可在设置页主动更新；访客也可以在自己的浏览器中导入 JSON 或查看示例。登录凭证不会公开。</p></section>
     </div>
