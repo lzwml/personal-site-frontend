@@ -6,6 +6,7 @@ repo="$(cd -- "$(dirname -- "$script")/.." && pwd)"
 files=(
   index.html content.html projects.html lab.html now.html honor.html
   styles.css modern.css honor.css script.js honor.js honor.sample.json
+  design-preview/index.html design-preview/honor.html design-preview/preview.css design-preview/preview.js
 )
 
 for file in "${files[@]}"; do
@@ -29,6 +30,7 @@ release="/var/www/personal-releases/$(date +%Y%m%d-%H%M%S)"
 next_link="/var/www/.personal-next-$$"
 sudo install -d -m 0755 "$release"
 for file in "${files[@]}"; do
+  sudo install -d -m 0755 "$(dirname "$release/$file")"
   sudo install -m 0644 "$repo/$file" "$release/$file"
 done
 
