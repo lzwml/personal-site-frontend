@@ -8,7 +8,7 @@
 
 默认使用扫码账号的营地 ID；也可填写该账号有权查询的目标营地 ID。同步生成服务器私有 `honor.data.json`，并自动发布公开快照到 `/var/www/personal-data/honor.data.json`。当前最多约 100 场对局列表，不包含逐场完整详情。公开快照可被任何访客读取。
 
-扫码登录态位于 `data/camp-auth.json`，不得加入 Git、公开站点或日志。`data/`、`node_modules/` 和 `honor.data.json` 均被 Git 忽略。服务器位置和发布步骤见仓库根目录的 `OPERATIONS.md`。
+扫码登录态位于 `data/camp-auth.json`，不得加入 Git、公开站点或日志。`data/`、`node_modules/` 和 `honor.data.json` 均被 Git 忽略。服务器位置和发布步骤见 [运维说明](../../docs/05-development/operations.md)；模块边界见 [王者模块](../../docs/06-modules/honor-sync.md)。
 
 ## 独立运行与测试
 

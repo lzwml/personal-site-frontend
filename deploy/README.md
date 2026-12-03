@@ -4,6 +4,8 @@
 
 `nginx-personal-https.conf` 和 `honor-sync.service` 是 2026-12-03 从运行中的服务器保存的**非密钥配置参考**。服务器同时承载其他站点，不能直接用仓库文件覆盖 Nginx 配置；修改时对照实际配置并运行 `nginx -t`。Basic Auth 密码文件和 TLS 私钥不在仓库中。
 
+完整操作见 [运维说明](../docs/05-development/operations.md)。
+
 发布后的最小验证：
 
 ```sh
