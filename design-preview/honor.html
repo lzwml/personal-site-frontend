@@ -1,1 +1,114 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>王者战绩设计预览 · 个人站</title><link rel="stylesheet" href="preview.css"><script defer src="preview.js"></script></head><body class="honor"><a class="skip" href="#main">跳到正文</a><header class="topbar"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>你的名字<span class="brand-dot">.</span></span></a><nav class="tabs" aria-label="主栏目"><a href="index.html">首页</a><a href="../content.html">内容</a><a href="../projects.html">项目</a><a class="current" aria-current="page" href="../lab.html">实验</a><a href="../now.html">近况</a></nav><span class="preview-tag">设计预览</span></header><main id="main" class="honor-main"><a class="back" href="index.html">返回设计首页</a><section class="honor-head"><div><h1>王者战绩</h1><p>把每一场对局，排成一段可以回看的轨迹。</p></div><a class="settings-link" href="../settings/">绑定与更新战绩 <span aria-hidden="true">↗</span></a></section><div id="data-state" class="data-state" role="status">正在读取已公开的战绩快照…</div><div id="dashboard" hidden><section class="profile"><div><span class="profile-label">玩家档案</span><h2 id="player-name">玩家</h2><p id="player-meta"></p><p id="updated"></p></div><div class="record"><span>快照对局</span><strong id="matches">—</strong><small>最近公开的记录</small></div><div class="record main-record"><span>胜率</span><strong id="winrate">—</strong><small>已判定胜负的对局</small></div></section><section class="pulse" aria-labelledby="pulse-title"><div class="section-heading"><h2 id="pulse-title">最近的节奏</h2><p id="pulse-caption">每一道竖线是一场对局</p></div><div id="pulse-bars" class="pulse-bars" role="img"></div><div class="pulse-key"><span><i class="win"></i> 胜利</span><span><i class="loss"></i> 失败</span><span><i class="unknown"></i> 未知</span></div></section><section class="matches" aria-labelledby="matches-title"><div class="section-heading"><h2 id="matches-title">对局记录</h2><p id="match-count"></p></div><div class="filter-row"><div class="segmented" aria-label="结果筛选"><button type="button" data-result="all" aria-pressed="true">全部</button><button type="button" data-result="win" aria-pressed="false">胜利</button><button type="button" data-result="loss" aria-pressed="false">失败</button></div><label>英雄<select id="hero-filter"><option value="all">全部英雄</option></select></label><label>模式<select id="mode-filter"><option value="all">全部模式</option></select></label></div><div id="match-list" class="match-list"></div><button type="button" id="more" class="more" hidden>显示更多对局</button></section></div><section class="preview-note"><h2>关于这个预览</h2><p>本页只读取网站已经公开的战绩 JSON，不触碰扫码凭证。设计重点是信息层级、手机阅读与筛选反馈；正式迁移仍按项目阶段验收。</p><a href="../honor.html">查看当前王者页面</a></section></main><footer class="footer"><span>你的名字. <small>一个仍在生长的个人站</small></span><a href="../index.html">返回当前网站</a></footer></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>王者战绩设计预览 · 个人站</title>
+    <link rel="stylesheet" href="preview.css" />
+    <script defer src="preview.js"></script>
+  </head>
+  <body class="honor">
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="topbar">
+      <a class="brand" href="index.html"
+        ><span class="brand-mark" aria-hidden="true"></span
+        ><span>你的名字<span class="brand-dot">.</span></span></a
+      >
+      <nav class="tabs" aria-label="主栏目">
+        <a href="index.html">首页</a><a href="../content.html">内容</a
+        ><a href="../projects.html">项目</a
+        ><a class="current" aria-current="page" href="../lab.html">实验</a
+        ><a href="../now.html">近况</a>
+      </nav>
+      <span class="preview-tag">设计预览</span>
+    </header>
+    <main id="main" class="honor-main">
+      <a class="back" href="index.html">返回设计首页</a>
+      <section class="honor-head">
+        <div>
+          <h1>王者战绩</h1>
+          <p>把每一场对局，排成一段可以回看的轨迹。</p>
+        </div>
+        <a class="settings-link" href="../settings/"
+          >绑定与更新战绩 <span aria-hidden="true">↗</span></a
+        >
+      </section>
+      <div id="data-state" class="data-state" role="status">
+        正在读取已公开的战绩快照…
+      </div>
+      <div id="dashboard" hidden>
+        <section class="profile">
+          <div>
+            <span class="profile-label">玩家档案</span>
+            <h2 id="player-name">玩家</h2>
+            <p id="player-meta"></p>
+            <p id="updated"></p>
+          </div>
+          <div class="record">
+            <span>快照对局</span><strong id="matches">—</strong
+            ><small>最近公开的记录</small>
+          </div>
+          <div class="record main-record">
+            <span>胜率</span><strong id="winrate">—</strong
+            ><small>已判定胜负的对局</small>
+          </div>
+        </section>
+        <section class="pulse" aria-labelledby="pulse-title">
+          <div class="section-heading">
+            <h2 id="pulse-title">最近的节奏</h2>
+            <p id="pulse-caption">每一道竖线是一场对局</p>
+          </div>
+          <div id="pulse-bars" class="pulse-bars" role="img"></div>
+          <div class="pulse-key">
+            <span><i class="win"></i> 胜利</span
+            ><span><i class="loss"></i> 失败</span
+            ><span><i class="unknown"></i> 未知</span>
+          </div>
+        </section>
+        <section class="matches" aria-labelledby="matches-title">
+          <div class="section-heading">
+            <h2 id="matches-title">对局记录</h2>
+            <p id="match-count"></p>
+          </div>
+          <div class="filter-row">
+            <div class="segmented" aria-label="结果筛选">
+              <button type="button" data-result="all" aria-pressed="true">
+                全部</button
+              ><button type="button" data-result="win" aria-pressed="false">
+                胜利</button
+              ><button type="button" data-result="loss" aria-pressed="false">
+                失败
+              </button>
+            </div>
+            <label
+              >英雄<select id="hero-filter">
+                <option value="all">全部英雄</option>
+              </select></label
+            ><label
+              >模式<select id="mode-filter">
+                <option value="all">全部模式</option>
+              </select></label
+            >
+          </div>
+          <div id="match-list" class="match-list"></div>
+          <button type="button" id="more" class="more" hidden>
+            显示更多对局
+          </button>
+        </section>
+      </div>
+      <section class="preview-note">
+        <h2>关于这个预览</h2>
+        <p>
+          本页只读取网站已经公开的战绩
+          JSON，不触碰扫码凭证。设计重点是信息层级、手机阅读与筛选反馈；正式迁移仍按项目阶段验收。
+        </p>
+        <a href="../honor.html">查看当前王者页面</a>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>你的名字. <small>一个仍在生长的个人站</small></span
+      ><a href="../index.html">返回当前网站</a>
+    </footer>
+  </body>
+</html>
