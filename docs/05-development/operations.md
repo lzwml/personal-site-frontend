@@ -9,6 +9,7 @@
 - 服务器工作仓库：`/home/admin/personal-site`，发布分支 `main`；每项任务使用短期 `codex/` 分支。
 - 静态发布脚本：`/home/admin/personal-site/deploy/site.sh`（旧路径为兼容软链接）；发布目录 `/var/www/personal-releases/`，当前站点软链接 `/var/www/personal`。
 - 公开站点：`https://121.43.229.40/personal/`；战绩页 `/personal/honor.html`；公开数据 `/personal/honor.data.json`。
+- 独立设计预览：`/personal/design-preview/` 与 `/personal/design-preview/honor.html`；从仓库 `design-preview/` 随静态发布脚本发布，不替代正式页面。
 - 管理页：`/personal/settings/`，受 Nginx Basic Auth 保护；私有预览 `/personal/settings/preview/`。
 - 插件服务：`honor-sync.service`，仅监听服务器本机 `127.0.0.1:4175`，由 Nginx 转发管理路径。
 - 插件登录态：`/home/admin/personal-site/plugins/honor-sync/data/camp-auth.json`；私有快照：`/home/admin/personal-site/honor.data.json`；公开快照：`/var/www/personal-data/honor.data.json`。

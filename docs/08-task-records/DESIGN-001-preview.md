@@ -2,7 +2,7 @@
 
 - 日期：2026-12-03
 - 范围：首页和王者战绩页的视觉与响应式预览；其余页面沿用当前网站。
-- 状态：预览实现与服务器检查完成。
+- 状态：预览已发布并完成线上检查；通过 [PR #6](https://github.com/lzwml/personal-site-frontend/pull/6) 合并到 main。
 - 关联：[NEXT-001 基线](NEXT-001-baseline.md)、[ADR-0003](../07-decisions/ADR-0003-nextjs-heroui.md)、[Issue #4](https://github.com/lzwml/personal-site-frontend/issues/4)。
 
 ## 设计目标
@@ -24,6 +24,14 @@
 [首页预览](../../design-preview/index.html)和[王者页预览](../../design-preview/honor.html)使用独立 CSS/JS。王者预览读取 `../honor.data.json`，筛选和分页可操作；公开 JSON 缺失时显示错误提示。预览不接入私有管理 API，也不替代现有六页。正式 Next.js 实现时可复用设计意图，不应直接搬运预览 DOM 作为组件结构。
 
 后续验收：在 390px 和 1440px 视口检查无横向溢出、导航状态、王者正常/错误与筛选状态；阶段 NEXT-003 修复原实验页手机溢出，NEXT-004 完成王者完整状态矩阵。
+
+## 发布结果
+
+- [首页在线预览](https://121.43.229.40/personal/design-preview/)
+- [王者战绩在线预览](https://121.43.229.40/personal/design-preview/honor.html)
+- 服务器 main 合并提交：`57fa0b35ec67bf55c5b1ce6ed2b190a427869c8d`；发布目录：`/var/www/personal-releases/20261203-173051`。
+- 线上 Chrome 在 1440px 和 390px 检查两页均 200、无 pageerror、无横向溢出；王者页正常显示 20 条。原站首页、王者页和公开 JSON 均 200，未认证管理入口仍为 401。独立同步服务为 active。
+- 回滚可切回上一静态发布目录 `/var/www/personal-releases/20261203-113812`，按[运维说明](../05-development/operations.md)检查 Nginx 和公开路由。
 
 ## 截图和实际检查
 
