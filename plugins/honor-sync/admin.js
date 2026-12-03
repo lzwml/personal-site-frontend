@@ -28,7 +28,7 @@ async function status() {
 async function updateSnapshotStatus() {
   const result = await api('api/snapshot/status');
   snapshotStatus.textContent = result.exists
-    ? `最近更新：${new Date(result.updatedAt).toLocaleString('zh-CN')} · ${result.count} 场对局（仅服务器私有）`
+    ? `最近更新：${new Date(result.updatedAt).toLocaleString('zh-CN')} · ${result.count} 场对局（已公开）`
     : '尚无服务器战绩快照。';
 }
 
@@ -73,7 +73,7 @@ sync.addEventListener('click', async () => {
   syncMessage.textContent = '正在同步战绩…';
   try {
     const result = await api('api/sync', { campId: document.querySelector('#camp-id').value.trim() });
-    syncMessage.textContent = `更新完成：${result.count} 场对局已保存在服务器，尚未公开。`;
+    syncMessage.textContent = `更新完成：${result.count} 场对局已发布到王者战绩页。`;
     await updateSnapshotStatus();
   } catch (error) { syncMessage.textContent = `同步失败：${error.message}`; }
   finally { sync.disabled = false; }

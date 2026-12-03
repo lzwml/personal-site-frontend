@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { chmod, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createWechatLoginSession, pollWechatLoginOnce } from './vendor/camp/wechat-login';
@@ -10,10 +10,20 @@ import { createQqLoginSession, getQqSessionSummaries, pollQqLogin } from './qq-l
 const here = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.HONOR_CAMP_PORT || 4175);
 const output = process.env.HONOR_OUTPUT || resolve(here, '../../honor.data.json');
+const publicOutput = process.env.HONOR_PUBLIC_OUTPUT || '';
 const allowedHost = `127.0.0.1:${port}`;
 const publicOrigin = process.env.HONOR_PUBLIC_ORIGIN || '';
 const publicHost = publicOrigin ? new URL(publicOrigin).host : '';
 let busy = false;
+
+async function publishSnapshot() {
+  const snapshot = await readFile(output);
+  const temporary = `${publicOutput}.${process.pid}.tmp`;
+  await writeFile(temporary, snapshot, { mode: 0o640 });
+  await chmod(temporary, 0o640);
+  await rename(temporary, publicOutput);
+}
+
 
 function json(res: ServerResponse, status: number, data: unknown) {
   res.writeHead(status, {
@@ -118,7 +128,11 @@ const server = createServer(async (req, res) => {
       const { campId } = await body(req);
       const id = String(campId || readCampAuth()?.userId || '').trim();
       busy = true;
-      try { return json(res, 200, await syncCampMatches(id, output)); }
+      try {
+        const result = await syncCampMatches(id, output);
+        if (publicOutput) await publishSnapshot();
+        return json(res, 200, { count: result.count, published: Boolean(publicOutput) });
+      }
       finally { busy = false; }
     }
     json(res, 404, { error: '页面不存在。' });

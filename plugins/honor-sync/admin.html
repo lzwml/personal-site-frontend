@@ -26,10 +26,10 @@
   </section>
   <section>
     <h2>2. 更新战绩</h2>
-    <p>使用服务器保存的登录凭证更新战绩，无需再次扫码。默认使用已绑定账号的营地 ID；如需查询该账号可见的其他角色，可填写目标营地 ID。</p>
+    <p>使用服务器保存的登录凭证更新公开战绩，无需再次扫码。默认使用已绑定账号的营地 ID；如需查询该账号可见的其他角色，可填写目标营地 ID。</p>
     <input id="camp-id" inputmode="numeric" pattern="[0-9]{5,15}" aria-label="营地 ID，可留空">
     <button id="sync" type="button">更新战绩</button>
-    <p id="snapshot-status">正在检查最近更新…</p><p id="sync-message" role="status"></p><p>快照仅保存在服务器上，确认公开范围后才会发布到网站。</p><p><a href="preview/">查看真实战绩的私有预览 →</a></p>
+    <p id="snapshot-status">正在检查最近更新…</p><p id="sync-message" role="status"></p><p>更新完成后，快照会自动显示在公开的王者战绩页。</p><p><a href="preview/">查看真实战绩的私有预览 →</a></p>
   </section>
   <script src="admin.js" defer></script>
 </body>

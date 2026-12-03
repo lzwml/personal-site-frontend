@@ -27,7 +27,7 @@ $env:HONOR_NICKNAME = '你的游戏昵称'
 npm run sync
 ```
 
-可用 `HONOR_OUTPUT` 指定快照输出路径。
+可用 `HONOR_OUTPUT` 指定快照输出路径。 如需在同步后自动发布，可用 `HONOR_PUBLIC_OUTPUT` 指定由网站服务器读取的公开 JSON 路径；未设置时快照仅保存在插件工作区。公开路径必须与登录态目录分开。
 
 ## 来源与许可
 
