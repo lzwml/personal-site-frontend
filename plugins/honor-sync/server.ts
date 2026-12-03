@@ -56,6 +56,29 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(js);
     }
+    if (req.method === 'GET' && path === '/preview/') {
+      const html = (await readFile(resolve(here, '../../honor.html'), 'utf8'))
+        .replace('<head>', '<head><base href="/personal/"><meta name="honor-data-url" content="/personal/settings/preview/honor.data.json">')
+        .replace('王者战绩 · 个人站预览', '王者战绩 · 私有预览')
+        .replace('<span class="preview-label">设计预览</span>', '<span class="preview-label">私有预览</span>');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; base-uri 'self'",
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return res.end(html);
+    }
+    if (req.method === 'GET' && path === '/preview/honor.data.json') {
+      try {
+        const snapshot = await readFile(output);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        return res.end(snapshot);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json(res, 404, { error: '尚无战绩快照。' });
+        throw error;
+      }
+    }
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
     if (req.method === 'GET' && path === '/api/snapshot/status') {
       try {

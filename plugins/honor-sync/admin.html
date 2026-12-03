@@ -10,7 +10,7 @@
     h1{font-size:2rem}section{background:#151c30;border:1px solid #35415b;border-radius:18px;padding:24px;margin:20px 0}
     button,input{font:inherit;border-radius:10px;padding:10px 14px}button{background:#81f4d7;color:#0a1830;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
     input{background:#090d19;color:white;border:1px solid #596782;max-width:100%}img{display:block;background:white;padding:12px;width:220px;height:220px;margin:20px 0}
-    p{color:#b8c6df}#message,#sync-message{color:#aaf2df}
+    p{color:#b8c6df}a{color:#aaf2df}#message,#sync-message{color:#aaf2df}
   </style>
 </head>
 <body>
@@ -29,7 +29,7 @@
     <p>使用服务器保存的登录凭证更新战绩，无需再次扫码。默认使用已绑定账号的营地 ID；如需查询该账号可见的其他角色，可填写目标营地 ID。</p>
     <input id="camp-id" inputmode="numeric" pattern="[0-9]{5,15}" aria-label="营地 ID，可留空">
     <button id="sync" type="button">更新战绩</button>
-    <p id="snapshot-status">正在检查最近更新…</p><p id="sync-message" role="status"></p><p>快照仅保存在服务器上，确认公开范围后才会发布到网站。</p>
+    <p id="snapshot-status">正在检查最近更新…</p><p id="sync-message" role="status"></p><p>快照仅保存在服务器上，确认公开范围后才会发布到网站。</p><p><a href="preview/">查看真实战绩的私有预览 →</a></p>
   </section>
   <script src="admin.js" defer></script>
 </body>

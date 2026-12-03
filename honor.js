@@ -109,7 +109,8 @@ sampleButton.addEventListener('click', async () => {
 
 async function loadSyncedData() {
   try {
-    const response = await fetch('honor.data.json', { cache: 'no-store' });
+    const dataUrl = document.querySelector('meta[name="honor-data-url"]')?.content || 'honor.data.json';
+    const response = await fetch(dataUrl, { cache: 'no-store' });
     if (response.status === 404) { status.textContent = '尚未发布真实战绩。你可以导入 JSON 或查看示例。'; return; }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     await loadJson(await response.text());
