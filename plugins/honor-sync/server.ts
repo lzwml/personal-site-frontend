@@ -57,6 +57,15 @@ const server = createServer(async (req, res) => {
       return res.end(js);
     }
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
+    if (req.method === 'GET' && path === '/api/snapshot/status') {
+      try {
+        const snapshot = JSON.parse(await readFile(output, 'utf8'));
+        return json(res, 200, { exists: true, count: Array.isArray(snapshot.matches) ? snapshot.matches.length : 0, updatedAt: snapshot.updatedAt || null });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json(res, 200, { exists: false });
+        throw error;
+      }
+    }
     if (req.method === 'GET' && path === '/api/qq/sessions') return json(res, 200, await getQqSessionSummaries());
     if (req.method === 'POST' && path === '/api/login/start') {
       const session = await createWechatLoginSession();
