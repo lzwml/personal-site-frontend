@@ -4,8 +4,8 @@ set -euo pipefail
 script="$(readlink -f -- "${BASH_SOURCE[0]}")"
 repo="$(cd -- "$(dirname -- "$script")/.." && pwd)"
 files=(
-  index.html content.html projects.html lab.html now.html honor.html
-  styles.css modern.css honor.css script.js honor.js honor.sample.json
+  index.html content.html projects.html lab.html now.html honor.html delta.html
+  styles.css modern.css honor.css delta.css script.js honor.js delta.js honor.sample.json delta.sample.json
   design-preview/index.html design-preview/honor.html design-preview/preview.css design-preview/preview.js
 )
 

@@ -3,3 +3,7 @@ private-data/
 honor.data.json
 plugins/honor-sync/data/
 plugins/honor-sync/node_modules/
+__pycache__/
+*.pyc
+delta.data.json
+plugins/delta-sync/data/
