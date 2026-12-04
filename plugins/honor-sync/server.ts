@@ -6,6 +6,7 @@ import { createWechatLoginSession, pollWechatLoginOnce } from './vendor/camp/wec
 import { getCampAuthStatus, readCampAuth, writeCampAuth } from './vendor/camp/auth-store';
 import { syncCampMatches } from './camp';
 import { createQqLoginSession, getQqSessionSummaries, pollQqLogin } from './qq-login';
+import { getDeltaBindingStatus, getDeltaQr, pollDeltaLogin, startDeltaLogin } from '../delta-sync/binding';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.HONOR_CAMP_PORT || 4175);
@@ -56,7 +57,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
-        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'",
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'",
         'X-Content-Type-Options': 'nosniff'
       });
       return res.end(html);
@@ -90,6 +91,14 @@ const server = createServer(async (req, res) => {
       }
     }
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
+    if (req.method === 'GET' && path === '/api/delta/status') return json(res, 200, await getDeltaBindingStatus());
+    if (req.method === 'POST' && path === '/api/delta/start') return json(res, 200, await startDeltaLogin());
+    if (req.method === 'POST' && path === '/api/delta/poll') return json(res, 200, await pollDeltaLogin());
+    if (req.method === 'GET' && path === '/api/delta/qr') {
+      const qr = await getDeltaQr();
+      res.writeHead(200, { 'Content-Type': qr.contentType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(qr.bytes);
+    }
     if (req.method === 'GET' && path === '/api/snapshot/status') {
       try {
         const snapshot = JSON.parse(await readFile(output, 'utf8'));

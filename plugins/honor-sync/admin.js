@@ -81,3 +81,68 @@ sync.addEventListener('click', async () => {
 
 status().catch(error => { account.textContent = error.message; });
 updateSnapshotStatus().catch(error => { snapshotStatus.textContent = `无法读取最近更新：${error.message}`; });
+
+const deltaAccount = document.querySelector('#delta-account');
+const deltaStart = document.querySelector('#delta-start');
+const deltaQr = document.querySelector('#delta-qr');
+const deltaMessage = document.querySelector('#delta-message');
+let deltaTimer;
+
+async function deltaStatus() {
+  const result = await api('api/delta/status');
+  deltaAccount.textContent = result.bound
+    ? `已保存 QQ 绑定会话（${new Date(result.boundAt).toLocaleString('zh-CN')}）。登录有效性将在读取战绩时检查。`
+    : '尚未绑定三角洲行动账号。';
+}
+
+deltaStart.addEventListener('click', async () => {
+  clearTimeout(deltaTimer);
+  deltaStart.disabled = true;
+  deltaQr.hidden = true;
+  deltaMessage.textContent = '正在生成三角洲登录二维码…';
+  try {
+    const session = await api('api/delta/start', {});
+    deltaQr.src = `api/delta/qr?t=${Date.now()}`;
+    deltaQr.hidden = false;
+    deltaMessage.textContent = '请用手机 QQ 扫码，并在手机上确认。';
+    const deadline = Date.now() + Math.min(session.expiresIn || 300, 300) * 1000;
+    async function poll() {
+      if (Date.now() > deadline) {
+        deltaQr.hidden = true;
+        deltaStart.disabled = false;
+        deltaMessage.textContent = '二维码已过期，请重新生成。';
+        return;
+      }
+      try {
+        const result = await api('api/delta/poll', {});
+        if (result.status === 'success') {
+          deltaQr.hidden = true;
+          deltaStart.disabled = false;
+          deltaMessage.textContent = 'QQ 账号绑定成功。';
+          await deltaStatus();
+          return;
+        }
+        if (result.status === 'expired' || result.status === 'verification_required' || result.status === 'idle') {
+          deltaQr.hidden = true;
+          deltaStart.disabled = false;
+          deltaMessage.textContent = result.status === 'verification_required'
+            ? 'QQ 要求额外验证，请在手机上完成后重新扫码。' : '二维码已失效，请重新生成。';
+          return;
+        }
+        if (result.status === 'scanned') deltaMessage.textContent = '已扫码，请在手机 QQ 上确认。';
+        if (result.status === 'qq_authorized') deltaMessage.textContent = 'QQ 已授权，正在完成游戏登录…';
+        deltaTimer = setTimeout(poll, Math.max(2, result.retryAfter || 2) * 1000);
+      } catch (error) {
+        deltaStart.disabled = false;
+        deltaQr.hidden = true;
+        deltaMessage.textContent = `绑定失败：${error.message}`;
+      }
+    }
+    deltaTimer = setTimeout(poll, 2500);
+  } catch (error) {
+    deltaStart.disabled = false;
+    deltaMessage.textContent = `无法开始绑定：${error.message}`;
+  }
+});
+
+deltaStatus().catch(error => { deltaAccount.textContent = `无法检查三角洲绑定：${error.message}`; });

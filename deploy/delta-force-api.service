@@ -1,0 +1,17 @@
+[Unit]
+Description=Local Delta Force account binding API for personal site
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+WorkingDirectory=/home/admin/delta-force-api-source
+ExecStart=/home/admin/delta-force-api-source/.venv/bin/python serve.py --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
