@@ -1,9 +1,10 @@
 const statusNode = document.querySelector('#delta-status');
 const board = document.querySelector('#delta-board');
-const metricLabels = {matches: '对局', wins: '胜场', kills: '击杀', deaths: '死亡', assists: '助攻', extractions: '撤离'};
+const metricLabels = {matches: '赛季对局', extractions: '撤离', extractionRate: '撤离率', kills: '击杀'};
 const queueLabels = {sol: '烽火地带', tdm: '全面战场'};
 const safeText = (value, fallback = '—') => typeof value === 'string' && value.trim() ? value.trim() : fallback;
 const safeNumber = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value.toLocaleString('zh-CN') : '—';
+const safeProfit = value => typeof value === 'number' && Number.isFinite(value) ? `损益 ${value > 0 ? '+' : ''}${value.toLocaleString('zh-CN')}` : '损益未知';
 
 function setStatus(message, kind = '') {
   statusNode.textContent = message;
@@ -25,7 +26,7 @@ function validate(data) {
 
 function render(data, origin = 'published') {
   validate(data);
-  document.querySelector('#delta-player').textContent = safeText(data.player.nickname, '未提供昵称');
+  document.querySelector('#delta-player').textContent = safeText(data.player.nickname, 'PC 国服干员');
   document.querySelector('#delta-meta').textContent = `${queueLabels[data.queue]} · 第 ${data.season} 赛季`;
   const date = new Date(data.updatedAt);
   document.querySelector('#delta-updated').textContent = Number.isNaN(date.getTime()) ? '更新时间未知' : `更新于 ${date.toLocaleString('zh-CN')}`;
@@ -34,7 +35,8 @@ function render(data, origin = 'published') {
   for (const [key, label] of Object.entries(metricLabels)) {
     const cell = document.createElement('div');
     const title = document.createElement('span'); title.textContent = label;
-    const value = document.createElement('strong'); value.textContent = safeNumber(data.summary[key]);
+    const value = document.createElement('strong'); value.textContent = key === 'extractionRate' && typeof data.summary[key] === 'number'
+      ? `${safeNumber(data.summary[key])}%` : safeNumber(data.summary[key]);
     cell.append(title, value); metrics.append(cell);
   }
   document.querySelector('#delta-count').textContent = `${data.matches.length} 场已同步`;
@@ -48,11 +50,11 @@ function render(data, origin = 'published') {
     const item = document.createElement('article'); item.className = 'delta-record';
     const main = document.createElement('div');
     const heading = document.createElement('h3'); heading.textContent = safeText(row.map, '未提供地图');
-    const meta = document.createElement('p'); meta.textContent = [row.mode, row.time].filter(x => typeof x === 'string' && x.trim()).join(' · ') || '对局详情待补充';
+    const meta = document.createElement('p'); meta.textContent = safeText(row.time, '对局时间未知');
     main.append(heading, meta);
     const numbers = document.createElement('span'); numbers.className = 'numbers';
-    numbers.textContent = `击杀 ${safeNumber(row.kills)} · 死亡 ${safeNumber(row.deaths)} · 助攻 ${safeNumber(row.assists)}`;
-    const result = document.createElement('span'); result.className = 'outcome'; result.textContent = safeText(row.result);
+    numbers.textContent = `击杀 ${safeNumber(row.kills)} · 助攻 ${safeNumber(row.assists)}`;
+    const result = document.createElement('span'); result.className = row.profitLoss < 0 ? 'outcome loss' : 'outcome'; result.textContent = safeProfit(row.profitLoss);
     item.append(main, numbers, result); records.append(item);
   }
   board.hidden = false;

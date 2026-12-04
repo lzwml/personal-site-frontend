@@ -38,6 +38,11 @@
     <button id="delta-start" type="button">QQ 扫码绑定三角洲</button>
     <img id="delta-qr" alt="三角洲行动 QQ 登录二维码" hidden>
     <p id="delta-message" role="status"></p>
+    <label for="delta-season">赛季编号</label>
+    <input id="delta-season" type="number" min="1" max="9999" value="12" inputmode="numeric">
+    <button id="delta-sync" type="button" disabled>更新三角洲战绩</button>
+    <p id="delta-snapshot-status">正在检查三角洲快照…</p>
+    <p id="delta-sync-message" role="status"></p>
     <p><a href="/personal/delta.html">查看三角洲战绩展示页 →</a></p>
   </section>
   <script src="admin.js" defer></script>
