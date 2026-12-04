@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>王者营地绑定 · 个人站设置</title>
+  <title>账号绑定 · 个人站设置</title>
   <style>
     :root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#090d19;color:#ecf2ff}
     body{max-width:640px;margin:5vh auto;padding:24px}
     h1{font-size:2rem}section{background:#151c30;border:1px solid #35415b;border-radius:18px;padding:24px;margin:20px 0}
     button,input{font:inherit;border-radius:10px;padding:10px 14px}button{background:#81f4d7;color:#0a1830;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
     input{background:#090d19;color:white;border:1px solid #596782;max-width:100%}img{display:block;background:white;padding:12px;width:220px;height:220px;margin:20px 0}
-    p{color:#b8c6df}a{color:#aaf2df}#message,#sync-message{color:#aaf2df}
+    p{color:#b8c6df}a{color:#aaf2df}#message,#sync-message,#delta-message{color:#aaf2df}
   </style>
 </head>
 <body>
-  <h1>王者营地绑定</h1>
+  <h1>账号绑定</h1>
   <p>此设置页需要管理员验证。扫码登录态保存在服务器私有目录，不会写入公开站点。</p>
   <section>
     <h2>1. 绑定账号</h2>
@@ -30,6 +30,15 @@
     <input id="camp-id" inputmode="numeric" pattern="[0-9]{5,15}" aria-label="营地 ID，可留空">
     <button id="sync" type="button">更新战绩</button>
     <p id="snapshot-status">正在检查最近更新…</p><p id="sync-message" role="status"></p><p>更新完成后，快照会自动显示在公开的王者战绩页。</p><p><a href="preview/">查看真实战绩的私有预览 →</a></p>
+  </section>
+  <section aria-labelledby="delta-title">
+    <h2 id="delta-title">三角洲行动 · PC 国服</h2>
+    <p id="delta-account">正在检查绑定状态…</p>
+    <p>使用手机 QQ 扫码并确认授权。登录态仅保存在服务器私有目录；目前只开放绑定，真实战绩同步还在验证。</p>
+    <button id="delta-start" type="button">QQ 扫码绑定三角洲</button>
+    <img id="delta-qr" alt="三角洲行动 QQ 登录二维码" hidden>
+    <p id="delta-message" role="status"></p>
+    <p><a href="/personal/delta.html">查看三角洲战绩展示页 →</a></p>
   </section>
   <script src="admin.js" defer></script>
 </body>

@@ -7,6 +7,8 @@
                          -> /var/www/personal-data/honor.data.json (公开快照)
 管理员浏览器 -> Nginx Basic Auth -> honor-sync.service (127.0.0.1:4175)
 王者营地 <-> honor-sync.service -> 服务器私有登录态与快照 -> 公开快照
+管理员浏览器 -> honor-sync.service -> delta-force-api.service (127.0.0.1:8765)
+三角洲 QQ / WeGame <-> delta-force-api.service -> 服务器私有登录态
 ```
 
 静态页面由根目录 HTML、CSS、JS 构成，`deploy/site.sh` 发布到带时间戳的目录并切换软链接。管理服务位于 `plugins/honor-sync/`，通过独立的 systemd 服务运行。Nginx 同时承载其他站点，不能在发布脚本中随意覆盖它的配置。

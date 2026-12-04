@@ -12,6 +12,8 @@
 - 独立设计预览：`/personal/design-preview/` 与 `/personal/design-preview/honor.html`；从仓库 `design-preview/` 随静态发布脚本发布，不替代正式页面。
 - 管理页：`/personal/settings/`，受 Nginx Basic Auth 保护；私有预览 `/personal/settings/preview/`。
 - 插件服务：`honor-sync.service`，仅监听服务器本机 `127.0.0.1:4175`，由 Nginx 转发管理路径。
+- 三角洲登录服务：`delta-force-api.service`，源码固定于 [EmoXW/delta_force_api](https://github.com/EmoXW/delta_force_api/commit/816755f30c8bf916cdbb28a89323392dcbe589ea) 的服务器私有目录 `/home/admin/delta-force-api-source`，仅监听 `127.0.0.1:8765`。服务单元参考 `deploy/delta-force-api.service`；其 `.env` 和 `data/` 不提交仓库。
+- 三角洲扫码入口与王者共用 `/personal/settings/` 的 Basic Auth。站点绑定会话位于 `plugins/delta-sync/data/session.json`，本机服务间密钥位于 `/home/admin/.config/personal-site/delta-api-key`；这两个文件及上游 `.env` 均只许服务器管理员读取。不要打印内容。
 - 插件登录态：`/home/admin/personal-site/plugins/honor-sync/data/camp-auth.json`；私有快照：`/home/admin/personal-site/honor.data.json`；公开快照：`/var/www/personal-data/honor.data.json`。
 
 ## 常用检查与发布
@@ -25,6 +27,8 @@ git -C /home/admin/personal-site diff --check
 bash /home/admin/personal-site/deploy/site.sh --check
 bash /home/admin/personal-site/deploy/site.sh
 systemctl is-active honor-sync.service
+systemctl is-active delta-force-api.service
+curl -fsS http://127.0.0.1:8765/health/ready
 ```
 
 发布脚本先运行 `nginx -t`，再创建时间戳目录并原子切换 `/var/www/personal` 软链接，最后重载 Nginx；它不改写 Nginx 配置。配置参考见 `deploy/`。公开战绩 JSON 存放在独立目录，不随静态发布覆盖。
@@ -34,3 +38,4 @@ systemctl is-active honor-sync.service
 - 静态页面回滚：确认目标目录存在，再把 `/var/www/personal` 软链接切回 `/var/www/personal-releases/` 中的上一个有效版本，执行 `nginx -t` 并重载 Nginx。战绩 JSON 与插件服务需单独检查。
 - 功能代码先在服务器仓库提交，再同步到 GitHub。若服务器不能直接推送，可在服务器运行 `git bundle create /home/admin/personal-site.bundle <task-branch>`，通过 Workbench 下载，在本机镜像仓库 `git fetch <bundle> <task-branch>`、`git merge --ff-only FETCH_HEAD`、`git push origin <task-branch>`。本机镜像只用于同步。
 - 同步战绩通过管理页的按钮触发；若失效，先检查管理页登录状态和 `honor-sync.service`，再判断是否需要重新扫码。不要打印登录态文件。
+- 三角洲绑定失败时检查两个服务状态、回环健康检查和管理页提示。扫码会话最长保留 7 天，上游授权可能提前失效；失效后在受保护设置页重扫。不要把接口服务的 `8765` 端口暴露公网。

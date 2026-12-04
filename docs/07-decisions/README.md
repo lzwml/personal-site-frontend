@@ -6,3 +6,4 @@
 - [ADR-0002：王者快照公开与凭证隔离](ADR-0002-honor-public-snapshot.md)
 
 - [ADR-0003：分阶段采用 Next.js 与 HeroUI](ADR-0003-nextjs-heroui.md)
+- [ADR-0004：三角洲扫码服务与公开快照隔离](ADR-0004-delta-binding.md)
