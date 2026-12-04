@@ -7,7 +7,7 @@
   "player": {},
   "summary": {"matches": 38, "extractions": 17, "extractionRate": 44.7, "kills": 74},
   "matches": [
-    {"map": "地图编号 3901", "time": "2026-12-04 12:36:00", "kills": 4, "assists": 2, "profitLoss": 350000},
-    {"map": "地图编号 8902", "time": "2026-12-04 09:18:00", "kills": 2, "assists": 1, "profitLoss": -120000}
+    {"map": "航天基地 · 机密（3901）", "time": "2026-12-04 12:36:00", "kills": 4, "operatorKills": 1, "assists": 2, "profitLoss": 350000},
+    {"map": "地图编号 8902", "time": "2026-12-04 09:18:00", "kills": 2, "operatorKills": 0, "assists": 1, "profitLoss": -120000}
   ]
 }

@@ -12,13 +12,13 @@ class AdapterTests(unittest.TestCase):
 
     def test_actual_field_names_and_whitelist(self):
         records = {**self.ok, "sols": [{"mapId": 3901, "dtEventTime": "2026-12-04 12:34:56",
-                                         "killCnt": 3, "assistCnt": 1, "ProfitLoss": -250,
+                                         "killCnt": 3, "killPlayer": 2, "assistCnt": 1, "ProfitLoss": -250,
                                          "roomId": "private-room", "playerId": "private-id"}]}
         snapshot = build_snapshot(self.role, self.report, records, 12, "sol", "2026-12-04T00:00:00Z")
         self.assertEqual(snapshot["summary"], {"matches": 10, "extractions": 4,
                                                 "extractionRate": 40.0, "kills": 18})
-        self.assertEqual(snapshot["matches"], [{"map": "地图编号 3901", "time": "2026-12-04 12:34:56",
-                                                "kills": 3, "assists": 1, "profitLoss": -250}])
+        self.assertEqual(snapshot["matches"], [{"map": "航天基地 · 机密（3901）", "time": "2026-12-04 12:34:56",
+                                                "kills": 3, "operatorKills": 2, "assists": 1, "profitLoss": -250}])
         self.assertNotIn("private", str(snapshot))
 
     def test_empty_and_failed_responses(self):
