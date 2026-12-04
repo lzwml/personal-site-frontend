@@ -86,6 +86,9 @@ const deltaAccount = document.querySelector('#delta-account');
 const deltaStart = document.querySelector('#delta-start');
 const deltaQr = document.querySelector('#delta-qr');
 const deltaMessage = document.querySelector('#delta-message');
+const deltaSync = document.querySelector('#delta-sync');
+const deltaSyncMessage = document.querySelector('#delta-sync-message');
+const deltaSnapshotStatus = document.querySelector('#delta-snapshot-status');
 let deltaTimer;
 
 async function deltaStatus() {
@@ -93,6 +96,14 @@ async function deltaStatus() {
   deltaAccount.textContent = result.bound
     ? `已保存 QQ 绑定会话（${new Date(result.boundAt).toLocaleString('zh-CN')}）。登录有效性将在读取战绩时检查。`
     : '尚未绑定三角洲行动账号。';
+  deltaSync.disabled = !result.bound;
+}
+
+async function updateDeltaSnapshotStatus() {
+  const result = await api('api/delta/snapshot/status');
+  deltaSnapshotStatus.textContent = result.exists
+    ? `第 ${result.season} 赛季 · ${result.count} 场近期对局 · ${result.published ? '已公开' : '私有预览'} · 更新于 ${new Date(result.updatedAt).toLocaleString('zh-CN')}`
+    : '尚无三角洲战绩快照。';
 }
 
 deltaStart.addEventListener('click', async () => {
@@ -146,3 +157,20 @@ deltaStart.addEventListener('click', async () => {
 });
 
 deltaStatus().catch(error => { deltaAccount.textContent = `无法检查三角洲绑定：${error.message}`; });
+updateDeltaSnapshotStatus().catch(error => { deltaSnapshotStatus.textContent = `无法检查三角洲快照：${error.message}`; });
+
+deltaSync.addEventListener('click', async () => {
+  const season = document.querySelector('#delta-season').valueAsNumber;
+  if (!Number.isInteger(season) || season < 1 || season > 9999) {
+    deltaSyncMessage.textContent = '请输入有效的赛季编号。';
+    return;
+  }
+  deltaSync.disabled = true;
+  deltaSyncMessage.textContent = '正在同步三角洲战绩…';
+  try {
+    const result = await api('api/delta/sync', { season });
+    deltaSyncMessage.textContent = `更新完成：第 ${result.season} 赛季，${result.count} 场近期对局已发布。`;
+    await updateDeltaSnapshotStatus();
+  } catch (error) { deltaSyncMessage.textContent = `同步失败：${error.message}`; }
+  finally { deltaSync.disabled = false; }
+});

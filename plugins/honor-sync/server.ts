@@ -1,7 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { execFile } from 'node:child_process';
 import { chmod, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { createWechatLoginSession, pollWechatLoginOnce } from './vendor/camp/wechat-login';
 import { getCampAuthStatus, readCampAuth, writeCampAuth } from './vendor/camp/auth-store';
 import { syncCampMatches } from './camp';
@@ -16,6 +18,10 @@ const allowedHost = `127.0.0.1:${port}`;
 const publicOrigin = process.env.HONOR_PUBLIC_ORIGIN || '';
 const publicHost = publicOrigin ? new URL(publicOrigin).host : '';
 let busy = false;
+let deltaBusy = false;
+const runFile = promisify(execFile);
+const deltaPrivateSnapshot = resolve(here, '../../delta.data.json');
+const deltaPublicSnapshot = '/var/www/personal-data/delta.data.json';
 
 async function publishSnapshot() {
   const snapshot = await readFile(output);
@@ -92,8 +98,39 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
     if (req.method === 'GET' && path === '/api/delta/status') return json(res, 200, await getDeltaBindingStatus());
+    if (req.method === 'GET' && path === '/api/delta/snapshot/status') {
+      try {
+        const snapshot = JSON.parse(await readFile(deltaPrivateSnapshot, 'utf8'));
+        let published = false;
+        try { await readFile(deltaPublicSnapshot); published = true; } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+        }
+        return json(res, 200, { exists: true, published, count: Array.isArray(snapshot.matches) ? snapshot.matches.length : 0,
+          season: snapshot.season, updatedAt: snapshot.updatedAt });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json(res, 200, { exists: false });
+        throw error;
+      }
+    }
     if (req.method === 'POST' && path === '/api/delta/start') return json(res, 200, await startDeltaLogin());
     if (req.method === 'POST' && path === '/api/delta/poll') return json(res, 200, await pollDeltaLogin());
+    if (req.method === 'POST' && path === '/api/delta/sync') {
+      if (deltaBusy) return json(res, 409, { error: '三角洲同步正在进行。' });
+      const { season } = await body(req);
+      if (typeof season !== 'number' || !Number.isInteger(season) || season < 1 || season > 9999) {
+        return json(res, 400, { error: '请输入有效的赛季编号。' });
+      }
+      deltaBusy = true;
+      try {
+        const { stdout } = await runFile('/usr/bin/python3',
+          [resolve(here, '../delta-sync/sync_live.py'), '--season', String(season), '--publish'],
+          { timeout: 120000, maxBuffer: 2048 });
+        const result = JSON.parse(stdout);
+        return json(res, 200, { count: result.matches, season: result.season, published: result.published });
+      } catch {
+        throw new Error('三角洲同步失败，请检查绑定状态或上游服务。');
+      } finally { deltaBusy = false; }
+    }
     if (req.method === 'GET' && path === '/api/delta/qr') {
       const qr = await getDeltaQr();
       res.writeHead(200, { 'Content-Type': qr.contentType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
