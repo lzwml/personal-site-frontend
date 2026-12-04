@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-04T00:00:00Z",
+  "source": "delta-force-pc-cn",
+  "queue": "sol",
+  "season": 12,
+  "player": {"nickname": "示例干员"},
+  "summary": {"matches": 38, "wins": 19, "kills": 74, "deaths": 29, "assists": 22, "extractions": 17},
+  "matches": [
+    {"map": "零号大坝", "mode": "烽火地带", "result": "成功撤离", "time": "示例对局 · 12:36", "kills": 4, "deaths": 0, "assists": 2},
+    {"map": "航天基地", "mode": "烽火地带", "result": "撤离失败", "time": "示例对局 · 09:18", "kills": 2, "deaths": 1, "assists": 1}
+  ]
+}

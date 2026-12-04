@@ -17,7 +17,8 @@
 - `plugins/honor-sync/`：扫码登录、营地查询、快照转换和管理接口；第三方改编代码在 `vendor/`。
 - `deploy/`：静态发布入口与非密钥运行配置参考。实际服务器路径与恢复操作见 [运维说明](../05-development/operations.md)。
 - `honor.sample.json`：虚构示例；真实快照与凭证受 `.gitignore` 排除。
-- `plugins/delta-sync/`：三角洲行动 PC 国服的初步签名查询与白名单转换；尚未接入运行站点或公开数据路径。
+- `plugins/delta-sync/`：三角洲行动 PC 国服的初步签名查询与白名单转换；尚未接入真实账号或公开数据路径。
+- `delta.html` / `delta.css` / `delta.js`：三角洲独立展示页；优先读取 `delta.data.json`，可临时导入本机文件或查看虚构样本。真实快照尚未发布。
 
 ## 数据契约
 

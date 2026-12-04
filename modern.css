@@ -86,6 +86,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 .page-lab .visualizer-bars{height:235px}
 .page-lab .visualizer-bars span{background:linear-gradient(#ffb4d4,#ad8fff,#6ddbed);box-shadow:0 0 12px #a88ff37d}
 .page-lab .lab-modules>div{background:#241d56;border-color:#8775cb91}
+.page-lab .lab-modules>.lab-module{display:grid;gap:.4rem;padding:1.2rem;border:1px solid #8775cb91;border-radius:15px;background:#241d56;color:#fff;text-decoration:none}
+.page-lab .lab-modules>.lab-module:hover{background:#342a70;border-color:#7be0e3}
 .page-lab .module-icon{color:#d9c4ff}
 .page-now .now{min-height:calc(100vh - 180px);background:#e9e9fb;color:#272347}
 .page-now .now-content{color:#5e5b7e}
