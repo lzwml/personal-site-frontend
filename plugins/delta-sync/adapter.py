@@ -9,6 +9,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+MAP_NAMES = {3901: "航天基地 · 机密"}
+
+
 def nonnegative(value, field):
     if type(value) is not int or not 0 <= value < 1_000_000_000:
         raise ValueError(f"Invalid {field}")
@@ -52,9 +55,10 @@ def build_snapshot(role, report, records, season, queue, updated_at=None):
         if type(profit) is not int or abs(profit) >= 1_000_000_000_000:
             raise ValueError("Invalid profit/loss")
         matches.append({
-            "map": f"地图编号 {map_id}",
+            "map": f"{MAP_NAMES[map_id]}（{map_id}）" if map_id in MAP_NAMES else f"地图编号 {map_id}",
             "time": time,
             "kills": nonnegative(row.get("killCnt"), "killCnt"),
+            "operatorKills": nonnegative(row.get("killPlayer"), "killPlayer"),
             "assists": nonnegative(row.get("assistCnt"), "assistCnt"),
             "profitLoss": profit,
         })

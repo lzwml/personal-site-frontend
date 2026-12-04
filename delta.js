@@ -53,7 +53,7 @@ function render(data, origin = 'published') {
     const meta = document.createElement('p'); meta.textContent = safeText(row.time, '对局时间未知');
     main.append(heading, meta);
     const numbers = document.createElement('span'); numbers.className = 'numbers';
-    numbers.textContent = `击杀 ${safeNumber(row.kills)} · 助攻 ${safeNumber(row.assists)}`;
+    numbers.textContent = `击杀 ${safeNumber(row.kills)} · 击杀干员 ${safeNumber(row.operatorKills)} · 助攻 ${safeNumber(row.assists)}`;
     const result = document.createElement('span'); result.className = row.profitLoss < 0 ? 'outcome loss' : 'outcome'; result.textContent = safeProfit(row.profitLoss);
     item.append(main, numbers, result); records.append(item);
   }
