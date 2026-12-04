@@ -88,6 +88,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offse
 .page-lab .lab-modules>div{background:#241d56;border-color:#8775cb91}
 .page-lab .lab-modules>.lab-module{display:grid;gap:.4rem;padding:1.2rem;border:1px solid #8775cb91;border-radius:15px;background:#241d56;color:#fff;text-decoration:none}
 .page-lab .lab-modules>.lab-module:hover{background:#342a70;border-color:#7be0e3}
+@media(max-width:600px){
+  .page-lab .lab-stage{display:flex;flex-direction:column;min-width:0}
+  .page-lab .lab-modules{order:-1;margin-top:0}
+  .page-lab .lab-modules>.lab-module[href="delta.html"]{order:-1}
+  .page-lab .visualizer{margin-top:1rem;min-width:0;overflow:hidden}
+}
 .page-lab .module-icon{color:#d9c4ff}
 .page-now .now{min-height:calc(100vh - 180px);background:#e9e9fb;color:#272347}
 .page-now .now-content{color:#5e5b7e}
