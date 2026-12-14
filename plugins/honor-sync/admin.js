@@ -174,3 +174,41 @@ deltaSync.addEventListener('click', async () => {
   } catch (error) { deltaSyncMessage.textContent = `同步失败：${error.message}`; }
   finally { deltaSync.disabled = false; }
 });
+
+const valheimForm = document.querySelector('#valheim-form');
+const valheimStatus = document.querySelector('#valheim-status');
+const valheimMessage = document.querySelector('#valheim-message');
+const valheimSave = document.querySelector('#valheim-save');
+
+async function updateValheimStatus() {
+  const state = await api('api/valheim/status');
+  valheimStatus.textContent = state.running ? '游戏服务正在运行。' : state.configured
+    ? '配置已保存，游戏服务尚未启动。' : '尚未配置房间。';
+  if (state.configured) {
+    document.querySelector('#valheim-name').value = state.name || '';
+    document.querySelector('#valheim-world').value = state.world || '';
+    document.querySelector('#valheim-crossplay').checked = Boolean(state.crossplay);
+    document.querySelector('#valheim-public').checked = Boolean(state.public);
+  }
+}
+
+valheimForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  valheimSave.disabled = true;
+  valheimMessage.textContent = '正在保存房间配置…';
+  try {
+    await api('api/valheim/config', {
+      name: document.querySelector('#valheim-name').value.trim(),
+      world: document.querySelector('#valheim-world').value.trim(),
+      password: document.querySelector('#valheim-password').value,
+      crossplay: document.querySelector('#valheim-crossplay').checked,
+      public: document.querySelector('#valheim-public').checked
+    });
+    document.querySelector('#valheim-password').value = '';
+    valheimMessage.textContent = '房间配置已保存。迁入现有世界后才能启动。';
+    await updateValheimStatus();
+  } catch (error) { valheimMessage.textContent = error.message; }
+  finally { valheimSave.disabled = false; }
+});
+
+updateValheimStatus().catch(error => { valheimStatus.textContent = `无法读取游戏状态：${error.message}`; });

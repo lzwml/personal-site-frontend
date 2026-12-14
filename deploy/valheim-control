@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Narrow privileged interface for the personal site's Valheim settings page."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+CONFIG = Path('/etc/valheim/server.env')
+
+
+def fail(message):
+    print(json.dumps({'error': message}, ensure_ascii=False))
+    sys.exit(1)
+
+
+def read_config():
+    if not CONFIG.exists():
+        return {}
+    result = {}
+    for line in CONFIG.read_text().splitlines():
+        if '=' in line:
+            key, value = line.split('=', 1)
+            result[key] = value.strip().strip('"')
+    return result
+
+
+def status():
+    config = read_config()
+    active = subprocess.run(['systemctl', 'is-active', '--quiet', 'valheim.service']).returncode == 0
+    print(json.dumps({
+        'configured': bool(config), 'running': active,
+        'name': config.get('VALHEIM_NAME', ''),
+        'world': config.get('VALHEIM_WORLD', ''),
+        'crossplay': config.get('VALHEIM_CROSSPLAY') == '1',
+        'public': config.get('VALHEIM_PUBLIC') == '1',
+        'worldReady': False,
+    }, ensure_ascii=False))
+
+
+def save():
+    if subprocess.run(['systemctl', 'is-active', '--quiet', 'valheim.service']).returncode == 0:
+        fail('请先停止游戏服务，再修改配置。')
+    data = json.load(sys.stdin)
+    name, world, password = (data.get(k) for k in ('name', 'world', 'password'))
+    if not isinstance(name, str) or not 3 <= len(name) <= 50 or not re.fullmatch(r'[\w\u4e00-\u9fff ._\-]+', name):
+        fail('房间名需为 3–50 个字符，可用中文、字母、数字、空格和短横线。')
+    if not isinstance(world, str) or not re.fullmatch(r'[A-Za-z0-9_\-]{1,40}', world):
+        fail('世界名需为 1–40 个英文字母、数字、下划线或短横线。')
+    if password not in (None, ''):
+        if not isinstance(password, str) or not 5 <= len(password) <= 64 or any(ch in password for ch in '"\\\r\n'):
+            fail('密码需为 5–64 个字符，不能含引号、反斜线或换行。')
+    else:
+        old = read_config()
+        password = old.get('VALHEIM_PASSWORD', '')
+        if not password:
+            fail('首次配置时请输入房间密码。')
+    if password.lower() in name.lower() or name.lower() in password.lower():
+        fail('房间密码不能与房间名相同或互相包含。')
+    crossplay = data.get('crossplay') is True
+    public = data.get('public') is True
+    content = (f'VALHEIM_NAME="{name}"\nVALHEIM_WORLD="{world}"\nVALHEIM_PASSWORD="{password}"\n'
+               f'VALHEIM_PORT=2456\nVALHEIM_PUBLIC={int(public)}\nVALHEIM_CROSSPLAY={int(crossplay)}\n')
+    fd, path = tempfile.mkstemp(prefix='.server.env.', dir=str(CONFIG.parent))
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'w') as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(path, CONFIG)
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+    status()
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2 or sys.argv[1] not in ('status', 'save'):
+        fail('不支持的操作。')
+    try:
+        {'status': status, 'save': save}[sys.argv[1]]()
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        fail('配置操作失败，请检查输入。')

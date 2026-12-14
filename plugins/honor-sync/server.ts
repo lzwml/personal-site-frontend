@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { getValheimStatus, saveValheimConfig } from './valheim';
 import { execFile } from 'node:child_process';
 import { chmod, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -68,6 +69,11 @@ const server = createServer(async (req, res) => {
       });
       return res.end(html);
     }
+    if (req.method === 'GET' && path === '/admin.css') {
+      const css = await readFile(resolve(here, 'admin.css'));
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(css);
+    }
     if (req.method === 'GET' && path === '/admin.js') {
       const js = await readFile(resolve(here, 'admin.js'));
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -96,6 +102,8 @@ const server = createServer(async (req, res) => {
         throw error;
       }
     }
+    if (req.method === 'GET' && path === '/api/valheim/status') return json(res, 200, await getValheimStatus());
+    if (req.method === 'POST' && path === '/api/valheim/config') return json(res, 200, await saveValheimConfig(await body(req)));
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
     if (req.method === 'GET' && path === '/api/delta/status') return json(res, 200, await getDeltaBindingStatus());
     if (req.method === 'GET' && path === '/api/delta/snapshot/status') {

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${VALHEIM_NAME:?}"
+: "${VALHEIM_WORLD:?}"
+: "${VALHEIM_PASSWORD:?}"
+args=(-name "$VALHEIM_NAME" -world "$VALHEIM_WORLD" -password "$VALHEIM_PASSWORD" -port "${VALHEIM_PORT:-2456}" -savedir /var/lib/valheim/worlds -public "${VALHEIM_PUBLIC:-0}")
+if [ "${VALHEIM_CROSSPLAY:-0}" = 1 ]; then args+=(-crossplay); fi
+cd /var/lib/valheim/server
+export LD_LIBRARY_PATH="./linux64:${LD_LIBRARY_PATH:-}"
+export SteamAppId=892970
+exec ./valheim_server.x86_64 -nographics -batchmode "${args[@]}"

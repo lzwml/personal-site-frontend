@@ -1,0 +1,21 @@
+[Unit]
+Description=Valheim dedicated server
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/valheim/server.env
+
+[Service]
+Type=simple
+User=valheim
+Group=valheim
+EnvironmentFile=/etc/valheim/server.env
+ExecStart=/usr/local/bin/valheim-run
+WorkingDirectory=/var/lib/valheim/server
+Restart=on-failure
+RestartSec=15
+KillSignal=SIGINT
+TimeoutStopSec=120
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

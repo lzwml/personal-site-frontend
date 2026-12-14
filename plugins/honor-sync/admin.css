@@ -1,0 +1,11 @@
+:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#090d19;color:#ecf2ff}
+    body{max-width:640px;margin:5vh auto;padding:24px}
+    h1{font-size:2rem}section{background:#151c30;border:1px solid #35415b;border-radius:18px;padding:24px;margin:20px 0}
+    button,input{font:inherit;border-radius:10px;padding:10px 14px}button{background:#81f4d7;color:#0a1830;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    input{background:#090d19;color:white;border:1px solid #596782;max-width:100%}img{display:block;background:white;padding:12px;width:220px;height:220px;margin:20px 0}
+    p{color:#b8c6df}a{color:#aaf2df}#message,#sync-message,#delta-message{color:#aaf2df}
+    input[type="checkbox"]{width:18px;height:18px;padding:0;margin:0 8px 0 0;vertical-align:middle;accent-color:#81f4d7}
+    label{display:inline-block;margin-bottom:4px}small{color:#b8c6df}
+    button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #81f4d7;outline-offset:3px}
+    @media(max-width:640px){body{margin:0 auto;padding:20px 16px}section{padding:20px 16px}}
+img[hidden]{display:none}
