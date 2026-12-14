@@ -7,3 +7,4 @@
 - [DOCS-001：建立文档与 AI 开发流程](DOCS-001-foundation.md)
 - [NEXT-001：迁移基线与框架决策](NEXT-001-baseline.md)
 - [DESIGN-001：迁移前端设计预览](DESIGN-001-preview.md)
+- [VALHEIM-001：现有世界首次上线](VALHEIM-001-launch.md)

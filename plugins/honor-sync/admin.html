@@ -3,18 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>账号绑定 · 个人站设置</title>
-  <style>
-    :root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#090d19;color:#ecf2ff}
-    body{max-width:640px;margin:5vh auto;padding:24px}
-    h1{font-size:2rem}section{background:#151c30;border:1px solid #35415b;border-radius:18px;padding:24px;margin:20px 0}
-    button,input{font:inherit;border-radius:10px;padding:10px 14px}button{background:#81f4d7;color:#0a1830;border:0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
-    input{background:#090d19;color:white;border:1px solid #596782;max-width:100%}img{display:block;background:white;padding:12px;width:220px;height:220px;margin:20px 0}
-    p{color:#b8c6df}a{color:#aaf2df}#message,#sync-message,#delta-message{color:#aaf2df}
-  </style>
+  <title>个人站设置</title>
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <h1>账号绑定</h1>
+  <h1>个人站设置</h1>
   <p>此设置页需要管理员验证。扫码登录态保存在服务器私有目录，不会写入公开站点。</p>
   <section>
     <h2>1. 绑定账号</h2>
@@ -44,6 +37,31 @@
     <p id="delta-snapshot-status">正在检查三角洲快照…</p>
     <p id="delta-sync-message" role="status"></p>
     <p><a href="/personal/delta.html">查看三角洲战绩展示页 →</a></p>
+  </section>
+  <section aria-labelledby="valheim-title">
+    <h2 id="valheim-title">英灵神殿房间</h2>
+    <p><a href="valheim/">打开世界守望台 →</a></p>
+    <p id="valheim-status" role="status">正在检查服务器状态…</p>
+    <p>先保存房间参数。现有世界迁入并核验前，游戏服务不会启动。</p>
+    <form id="valheim-form">
+      <p><label for="valheim-name">房间名</label><br><input id="valheim-name" name="name" required minlength="3" maxlength="50" autocomplete="off"></p>
+      <p><label for="valheim-world">现有世界名</label><br><input id="valheim-world" name="world" required maxlength="40" pattern="[A-Za-z0-9_-]+" autocomplete="off"></p>
+      <p><label for="valheim-password">房间密码</label><br><input id="valheim-password" name="password" type="password" minlength="5" maxlength="64" autocomplete="new-password"><br><small>首次配置必填；以后留空表示保留原密码。</small></p>
+      <p><label><input id="valheim-crossplay" type="checkbox">允许跨平台联机</label></p>
+      <p><label><input id="valheim-public" type="checkbox">在服务器列表公开显示</label></p>
+      <button id="valheim-save" type="submit">保存房间配置</button>
+    </form>
+    <p id="valheim-message" role="status"></p>
+  </section>
+  <section aria-labelledby="valheim-import-title">
+    <h2 id="valheim-import-title">迁入现有世界</h2>
+    <p>在游戏的“管理存档”中先把云端世界移到本地，再把 <code>worlds_local</code> 中的整个世界文件夹压缩为 ZIP。旧版世界请把同名的 <code>.fwl</code> 与 <code>.db</code> 两个文件一起压缩。</p>
+    <p>ZIP 里只放一个世界，最大 512 MB。上传后先核对预览，再确认导入。导入不会启动游戏。</p>
+    <p><label for="valheim-zip">世界存档 ZIP</label><br><input id="valheim-zip" type="file" accept=".zip,application/zip"></p>
+    <button id="valheim-upload" type="button">上传并检查存档</button>
+    <p id="valheim-import-preview" role="status"></p>
+    <button id="valheim-import-confirm" type="button" hidden>确认导入此世界</button>
+    <p id="valheim-import-message" role="status"></p>
   </section>
   <script src="admin.js" defer></script>
 </body>

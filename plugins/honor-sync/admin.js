@@ -174,3 +174,90 @@ deltaSync.addEventListener('click', async () => {
   } catch (error) { deltaSyncMessage.textContent = `同步失败：${error.message}`; }
   finally { deltaSync.disabled = false; }
 });
+
+const valheimForm = document.querySelector('#valheim-form');
+const valheimStatus = document.querySelector('#valheim-status');
+const valheimMessage = document.querySelector('#valheim-message');
+const valheimSave = document.querySelector('#valheim-save');
+
+async function updateValheimStatus() {
+  const state = await api('api/valheim/status');
+  valheimStatus.textContent = state.running ? '游戏服务正在运行。' : state.configured
+    ? '配置已保存，游戏服务尚未启动。' : '尚未配置房间。';
+  if (state.configured) {
+    document.querySelector('#valheim-name').value = state.name || '';
+    document.querySelector('#valheim-world').value = state.world || '';
+    document.querySelector('#valheim-crossplay').checked = Boolean(state.crossplay);
+    document.querySelector('#valheim-public').checked = Boolean(state.public);
+  }
+}
+
+valheimForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  valheimSave.disabled = true;
+  valheimMessage.textContent = '正在保存房间配置…';
+  try {
+    await api('api/valheim/config', {
+      name: document.querySelector('#valheim-name').value.trim(),
+      world: document.querySelector('#valheim-world').value.trim(),
+      password: document.querySelector('#valheim-password').value,
+      crossplay: document.querySelector('#valheim-crossplay').checked,
+      public: document.querySelector('#valheim-public').checked
+    });
+    document.querySelector('#valheim-password').value = '';
+    valheimMessage.textContent = '房间配置已保存。迁入现有世界后才能启动。';
+    await updateValheimStatus();
+  } catch (error) { valheimMessage.textContent = error.message; }
+  finally { valheimSave.disabled = false; }
+});
+
+updateValheimStatus().catch(error => { valheimStatus.textContent = `无法读取游戏状态：${error.message}`; });
+
+const valheimZip = document.querySelector('#valheim-zip');
+const valheimUpload = document.querySelector('#valheim-upload');
+const valheimImportPreview = document.querySelector('#valheim-import-preview');
+const valheimImportConfirm = document.querySelector('#valheim-import-confirm');
+const valheimImportMessage = document.querySelector('#valheim-import-message');
+let stagedValheimId = '';
+
+valheimUpload.addEventListener('click', async () => {
+  const file = valheimZip.files?.[0];
+  if (!file) { valheimImportMessage.textContent = '请先选择世界存档 ZIP。'; return; }
+  if (file.size > 512 * 1024 * 1024) { valheimImportMessage.textContent = 'ZIP 不能超过 512 MB。'; return; }
+  stagedValheimId = '';
+  valheimImportConfirm.hidden = true;
+  valheimUpload.disabled = true;
+  valheimImportMessage.textContent = '正在上传并检查存档，请保持页面打开…';
+  try {
+    const response = await fetch('api/valheim/upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+    stagedValheimId = result.id;
+    const kind = result.format === 'modern' ? '1.0 世界文件夹' : '旧版 .fwl/.db 文件';
+    valheimImportPreview.textContent = `检查通过：${kind}“${result.sourceWorld}”，${result.files} 个文件，解压后约 ${(result.bytes / 1048576).toFixed(1)} MB。导入后将使用上方配置的世界名。`;
+    valheimImportConfirm.hidden = false;
+    valheimImportMessage.textContent = '请确认预览信息，再导入。';
+  } catch (error) {
+    valheimImportPreview.textContent = '';
+    valheimImportMessage.textContent = `上传失败：${error.message}`;
+  } finally { valheimUpload.disabled = false; }
+});
+
+valheimImportConfirm.addEventListener('click', async () => {
+  if (!stagedValheimId) return;
+  valheimImportConfirm.disabled = true;
+  valheimImportMessage.textContent = '正在迁入世界并保留旧存档，请保持页面打开…';
+  try {
+    const result = await api('api/valheim/import', { id: stagedValheimId });
+    valheimImportMessage.textContent = result.backup
+      ? '世界已迁入，原有世界已备份。游戏服务尚未启动。'
+      : '世界已迁入。游戏服务尚未启动。';
+    stagedValheimId = '';
+    valheimImportConfirm.hidden = true;
+    valheimZip.value = '';
+    await updateValheimStatus();
+  } catch (error) { valheimImportMessage.textContent = `导入失败：${error.message}`; }
+  finally { valheimImportConfirm.disabled = false; }
+});

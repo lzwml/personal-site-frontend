@@ -1,4 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { getValheimStatus, saveValheimConfig } from './valheim';
+import { stageValheimWorld, importValheimWorld } from './valheim-import';
 import { execFile } from 'node:child_process';
 import { chmod, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -19,6 +21,7 @@ const publicOrigin = process.env.HONOR_PUBLIC_ORIGIN || '';
 const publicHost = publicOrigin ? new URL(publicOrigin).host : '';
 let busy = false;
 let deltaBusy = false;
+let valheimImportBusy = false;
 const runFile = promisify(execFile);
 const deltaPrivateSnapshot = resolve(here, '../../delta.data.json');
 const deltaPublicSnapshot = '/var/www/personal-data/delta.data.json';
@@ -68,9 +71,33 @@ const server = createServer(async (req, res) => {
       });
       return res.end(html);
     }
+    if (req.method === 'GET' && path === '/admin.css') {
+      const css = await readFile(resolve(here, 'admin.css'));
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(css);
+    }
     if (req.method === 'GET' && path === '/admin.js') {
       const js = await readFile(resolve(here, 'admin.js'));
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(js);
+    }
+    if (req.method === 'GET' && path === '/valheim/') {
+      const html = await readFile(resolve(here, 'valheim-dashboard.html'));
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return res.end(html);
+    }
+    if (req.method === 'GET' && path === '/valheim/valheim-dashboard.css') {
+      const css = await readFile(resolve(here, 'valheim-dashboard.css'));
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(css);
+    }
+    if (req.method === 'GET' && path === '/valheim/valheim-dashboard.js') {
+      const js = await readFile(resolve(here, 'valheim-dashboard.js'));
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(js);
     }
     if (req.method === 'GET' && path === '/preview/') {
@@ -96,6 +123,19 @@ const server = createServer(async (req, res) => {
         throw error;
       }
     }
+    if (req.method === 'POST' && path === '/api/valheim/upload') {
+      return json(res, 200, await stageValheimWorld(req));
+    }
+    if (req.method === 'POST' && path === '/api/valheim/import') {
+      if (valheimImportBusy) return json(res, 409, { error: '正在导入世界，请稍候。' });
+      const { id } = await body(req);
+      if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) return json(res, 400, { error: '上传编号无效。' });
+      valheimImportBusy = true;
+      try { return json(res, 200, await importValheimWorld(id)); }
+      finally { valheimImportBusy = false; }
+    }
+    if (req.method === 'GET' && path === '/api/valheim/status') return json(res, 200, await getValheimStatus());
+    if (req.method === 'POST' && path === '/api/valheim/config') return json(res, 200, await saveValheimConfig(await body(req)));
     if (req.method === 'GET' && path === '/api/status') return json(res, 200, getCampAuthStatus());
     if (req.method === 'GET' && path === '/api/delta/status') return json(res, 200, await getDeltaBindingStatus());
     if (req.method === 'GET' && path === '/api/delta/snapshot/status') {
@@ -187,6 +227,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
+server.requestTimeout = 30 * 60 * 1000;
 server.listen(port, '127.0.0.1', () => {
   console.log(`王者营地插件管理页：http://127.0.0.1:${port}/`);
 });

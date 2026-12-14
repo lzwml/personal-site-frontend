@@ -42,3 +42,10 @@ python3 /home/admin/personal-site/plugins/delta-sync/sync_live.py --season 12
 - 同步战绩通过管理页的按钮触发；若失效，先检查管理页登录状态和 `honor-sync.service`，再判断是否需要重新扫码。不要打印登录态文件。
 - 三角洲绑定失败时检查两个服务状态、回环健康检查和管理页提示。扫码会话最长保留 7 天，上游授权可能提前失效；失效后在受保护设置页重扫。不要把接口服务的 `8765` 端口暴露公网。
 - 三角洲公开更新由管理页按钮触发，也可在核对私有快照后执行 `python3 plugins/delta-sync/sync_live.py --season 12 --publish`。更新后检查公开 JSON 和页面；不要打印私有会话或密钥。当前只查询烽火地带近期最多 20 场。
+
+## 英灵神殿专用服务器
+
+- 程序 `/var/lib/valheim/server`，SteamCMD `/var/lib/valheim/steamcmd`，存档 `/var/lib/valheim/worlds`，备份目录 `/var/backups/valheim`；服务是 `valheim.service`，以独立 `valheim` 用户运行。
+- 受 Basic Auth 保护的 `/personal/settings/` 可保存房间参数；`/personal/settings/valheim/` 展示实时服务、世界与备份状态。`honor-sync` 通过 `/usr/local/sbin/valheim-control` 写入仅 root 可读的 `/etc/valheim/server.env`。密码不得入 Git、日志或公开页面。详见[模块说明](../06-modules/valheim-server.md)。
+- 迁入世界前，`valheim.service` 保持禁用且未运行。保存房间参数不会启动服务；从设置页上传并确认导入现有世界后，先检查存档和备份，再决定启用服务及开放 UDP 2456–2457。跨平台后端经中继连接，按官方文档配置。
+- 查询：`systemctl status valheim.service`、`journalctl -u valheim.service -n 100 --no-pager`。更新游戏前正常停服并备份世界，再以 `valheim` 用户执行 SteamCMD 的 `+app_update 896660 validate`。
