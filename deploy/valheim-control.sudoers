@@ -1,1 +1,2 @@
 admin ALL=(root) NOPASSWD: /usr/local/sbin/valheim-control status, /usr/local/sbin/valheim-control save
+admin ALL=(root) NOPASSWD: /usr/local/sbin/valheim-import preview *, /usr/local/sbin/valheim-import import *

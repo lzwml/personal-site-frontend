@@ -52,6 +52,16 @@
     </form>
     <p id="valheim-message" role="status"></p>
   </section>
+  <section aria-labelledby="valheim-import-title">
+    <h2 id="valheim-import-title">迁入现有世界</h2>
+    <p>在游戏的“管理存档”中先把云端世界移到本地，再把 <code>worlds_local</code> 中的整个世界文件夹压缩为 ZIP。旧版世界请把同名的 <code>.fwl</code> 与 <code>.db</code> 两个文件一起压缩。</p>
+    <p>ZIP 里只放一个世界，最大 512 MB。上传后先核对预览，再确认导入。导入不会启动游戏。</p>
+    <p><label for="valheim-zip">世界存档 ZIP</label><br><input id="valheim-zip" type="file" accept=".zip,application/zip"></p>
+    <button id="valheim-upload" type="button">上传并检查存档</button>
+    <p id="valheim-import-preview" role="status"></p>
+    <button id="valheim-import-confirm" type="button" hidden>确认导入此世界</button>
+    <p id="valheim-import-message" role="status"></p>
+  </section>
   <script src="admin.js" defer></script>
 </body>
 </html>

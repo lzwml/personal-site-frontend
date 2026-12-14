@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { getValheimStatus, saveValheimConfig } from './valheim';
+import { stageValheimWorld, importValheimWorld } from './valheim-import';
 import { execFile } from 'node:child_process';
 import { chmod, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -20,6 +21,7 @@ const publicOrigin = process.env.HONOR_PUBLIC_ORIGIN || '';
 const publicHost = publicOrigin ? new URL(publicOrigin).host : '';
 let busy = false;
 let deltaBusy = false;
+let valheimImportBusy = false;
 const runFile = promisify(execFile);
 const deltaPrivateSnapshot = resolve(here, '../../delta.data.json');
 const deltaPublicSnapshot = '/var/www/personal-data/delta.data.json';
@@ -101,6 +103,17 @@ const server = createServer(async (req, res) => {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return json(res, 404, { error: '尚无战绩快照。' });
         throw error;
       }
+    }
+    if (req.method === 'POST' && path === '/api/valheim/upload') {
+      return json(res, 200, await stageValheimWorld(req));
+    }
+    if (req.method === 'POST' && path === '/api/valheim/import') {
+      if (valheimImportBusy) return json(res, 409, { error: '正在导入世界，请稍候。' });
+      const { id } = await body(req);
+      if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) return json(res, 400, { error: '上传编号无效。' });
+      valheimImportBusy = true;
+      try { return json(res, 200, await importValheimWorld(id)); }
+      finally { valheimImportBusy = false; }
     }
     if (req.method === 'GET' && path === '/api/valheim/status') return json(res, 200, await getValheimStatus());
     if (req.method === 'POST' && path === '/api/valheim/config') return json(res, 200, await saveValheimConfig(await body(req)));
@@ -195,6 +208,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
+server.requestTimeout = 30 * 60 * 1000;
 server.listen(port, '127.0.0.1', () => {
   console.log(`王者营地插件管理页：http://127.0.0.1:${port}/`);
 });

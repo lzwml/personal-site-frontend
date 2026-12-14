@@ -9,3 +9,5 @@
     button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #81f4d7;outline-offset:3px}
     @media(max-width:640px){body{margin:0 auto;padding:20px 16px}section{padding:20px 16px}}
 img[hidden]{display:none}
+
+#valheim-zip{width:100%;box-sizing:border-box}#valheim-import-confirm[hidden]{display:none}

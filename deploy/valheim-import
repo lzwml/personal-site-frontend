@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Inspect and import one Valheim world from a staged ZIP archive."""
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import time
+import uuid
+import zipfile
+from pathlib import Path, PurePosixPath
+
+UPLOADS = Path('/home/admin/.config/personal-site/valheim-uploads')
+SAVES = Path('/var/lib/valheim/worlds/worlds_local')
+BACKUPS = Path('/var/backups/valheim')
+CONFIG = Path('/etc/valheim/server.env')
+MAX_ZIP = 512 * 1024 * 1024
+MAX_UNPACKED = 2 * 1024 * 1024 * 1024
+MAX_FILES = 50000
+
+
+def fail(message):
+    print(json.dumps({'error': message}, ensure_ascii=False))
+    sys.exit(1)
+
+
+def archive_path(upload_id):
+    if not re.fullmatch(r'[0-9a-f]{32}', upload_id):
+        fail('上传编号无效。')
+    path = UPLOADS / (upload_id + '.zip')
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_ZIP:
+        fail('上传文件不存在或超过 512 MB。')
+    return path
+
+
+def inspect(path):
+    try:
+        archive = zipfile.ZipFile(path)
+        infos = [info for info in archive.infolist() if not info.is_dir()]
+        if not infos or len(infos) > MAX_FILES:
+            fail('ZIP 内文件数量不符合要求。')
+        total = sum(info.file_size for info in infos)
+        if total > MAX_UNPACKED or any(info.file_size > MAX_ZIP for info in infos):
+            fail('解压后的存档过大。')
+        names = []
+        seen = set()
+        for info in infos:
+            name = info.filename
+            parts = PurePosixPath(name).parts
+            if (not parts or name.startswith('/') or '\\' in name or ':' in name or
+                    any(part in ('', '.', '..') for part in parts) or len(parts) > 12 or
+                    (info.external_attr >> 16) & 0o170000 == stat.S_IFLNK):
+                fail('ZIP 含不安全的文件路径或链接。')
+            if name in seen:
+                fail('ZIP 含重复文件名。')
+            seen.add(name)
+            names.append(parts)
+        modern = [(i, parts) for i, parts in enumerate(names)
+                  if re.fullmatch(r'_main\.\d+\.fwl2', parts[-1]) and len(parts) >= 2]
+        if modern:
+            folders = {parts[:-1] for _, parts in modern}
+            if len(folders) != 1:
+                fail('ZIP 中只能包含一个世界。')
+            prefix = next(iter(folders))
+            if any(parts[:len(prefix)] != prefix or len(parts) <= len(prefix) for parts in names):
+                fail('ZIP 含世界文件夹之外的文件。')
+            direct = {parts[-1] for parts in names if len(parts) == len(prefix) + 1}
+            versions = {name.split('.')[1] for name in direct if re.fullmatch(r'_main\.\d+\.fwl2', name)}
+            complete = [number for number in versions if all(f'_main.{number}.{ext}' in direct
+                        for ext in ('fwl2', 'db2', 'chunks', 'ok'))]
+            if not complete or not any(parts[-1].endswith('.chunk') for parts in names):
+                fail('1.0 世界缺少完整的主存档或区块文件。')
+            kind, source, strip = 'modern', prefix[-1], len(prefix)
+        else:
+            pairs = [(i, parts) for i, parts in enumerate(names) if parts[-1].endswith('.fwl')]
+            if len(pairs) != 1:
+                fail('旧版存档需包含同名的 .fwl 与 .db 文件。')
+            _, parts = pairs[0]
+            source = parts[-1][:-4]
+            prefix = parts[:-1]
+            expected = {prefix + (source + '.fwl',), prefix + (source + '.db',)}
+            if set(names) != expected or not re.fullmatch(r'[A-Za-z0-9_-]{1,40}', source):
+                fail('旧版存档需仅包含同名的 .fwl 与 .db 文件。')
+            kind, strip = 'legacy', len(prefix)
+        return archive, infos, names, {'format': kind, 'sourceWorld': source,
+                                        'files': len(infos), 'bytes': total, 'zipBytes': path.stat().st_size}, strip
+    except zipfile.BadZipFile:
+        fail('文件不是有效的 ZIP 存档。')
+
+
+def configured_world():
+    if not CONFIG.is_file():
+        fail('请先保存房间配置。')
+    values = {}
+    for line in CONFIG.read_text().splitlines():
+        if '=' in line:
+            key, value = line.split('=', 1)
+            values[key] = value.strip().strip('"')
+    world = values.get('VALHEIM_WORLD', '')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,40}', world):
+        fail('房间配置中的世界名无效。')
+    return world
+
+
+def extract(archive, infos, names, strip, stage):
+    for info, parts in zip(infos, names):
+        relative = parts[strip:]
+        target = stage.joinpath(*relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with archive.open(info) as source, open(target, 'xb') as output:
+            shutil.copyfileobj(source, output, 1024 * 1024)
+
+
+def install(upload_id):
+    if subprocess.run(['systemctl', 'is-active', '--quiet', 'valheim.service']).returncode == 0:
+        fail('请先停止游戏服务，再导入世界。')
+    world = configured_world()
+    path = archive_path(upload_id)
+    archive, infos, names, metadata, strip = inspect(path)
+    SAVES.mkdir(parents=True, exist_ok=True)
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    stage = SAVES / ('.import-' + uuid.uuid4().hex)
+    stage.mkdir(mode=0o700)
+    moved = []
+    installed = []
+    backup = BACKUPS / (time.strftime('%Y%m%d-%H%M%S') + '-' + world + '-' + uuid.uuid4().hex[:8])
+    try:
+        extract(archive, infos, names, strip, stage)
+        if metadata['format'] == 'modern':
+            destination = SAVES / world
+            targets = [(stage, destination)]
+        else:
+            source = metadata['sourceWorld']
+            targets = [(stage / (source + ext), SAVES / (world + ext)) for ext in ('.fwl', '.db')]
+        for _, destination in targets:
+            if destination.is_symlink():
+                fail('目标位置含链接，不能导入。')
+        backup.mkdir(mode=0o700)
+        for _, destination in targets:
+            if destination.exists():
+                previous = backup / destination.name
+                shutil.move(destination, previous)
+                moved.append((previous, destination))
+        for source, destination in targets:
+            shutil.move(source, destination)
+            installed.append(destination)
+        uid = int(subprocess.check_output(['id', '-u', 'valheim']))
+        gid = int(subprocess.check_output(['id', '-g', 'valheim']))
+        for destination in installed:
+            for current, dirs, files in os.walk(destination) if destination.is_dir() else []:
+                os.chown(current, uid, gid)
+                for item in dirs + files:
+                    os.chown(os.path.join(current, item), uid, gid)
+            os.chown(destination, uid, gid)
+        path.unlink()
+        print(json.dumps({**metadata, 'world': world, 'backup': str(backup) if moved else None}, ensure_ascii=False))
+    except Exception:
+        for destination in reversed(installed):
+            if destination.is_dir():
+                shutil.rmtree(destination)
+            else:
+                destination.unlink(missing_ok=True)
+        for previous, destination in reversed(moved):
+            shutil.move(previous, destination)
+        raise
+    finally:
+        archive.close()
+        if stage.exists():
+            shutil.rmtree(stage)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3 or sys.argv[1] not in ('preview', 'import'):
+        fail('不支持的操作。')
+    try:
+        if sys.argv[1] == 'preview':
+            path = archive_path(sys.argv[2])
+            archive, _, _, metadata, _ = inspect(path)
+            archive.close()
+            print(json.dumps(metadata, ensure_ascii=False))
+        else:
+            install(sys.argv[2])
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile):
+        fail('存档处理失败，请检查 ZIP 内容和磁盘空间。')

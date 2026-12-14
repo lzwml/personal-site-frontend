@@ -3,6 +3,17 @@ set -euo pipefail
 : "${VALHEIM_NAME:?}"
 : "${VALHEIM_WORLD:?}"
 : "${VALHEIM_PASSWORD:?}"
+save_root=/var/lib/valheim/worlds/worlds_local
+ready=0
+if [ -d "$save_root/$VALHEIM_WORLD" ] && [ ! -L "$save_root/$VALHEIM_WORLD" ]; then
+  for fwl in "$save_root/$VALHEIM_WORLD"/_main.*.fwl2; do
+    [ -f "$fwl" ] || continue
+    stem="${fwl%.fwl2}"
+    if [ -f "$stem.db2" ] && [ -f "$stem.chunks" ] && [ -f "$stem.ok" ]; then ready=1; break; fi
+  done
+fi
+if [ -f "$save_root/$VALHEIM_WORLD.fwl" ] && [ -f "$save_root/$VALHEIM_WORLD.db" ]; then ready=1; fi
+if [ "$ready" != 1 ]; then echo "Existing world save is missing or incomplete" >&2; exit 1; fi
 args=(-name "$VALHEIM_NAME" -world "$VALHEIM_WORLD" -password "$VALHEIM_PASSWORD" -port "${VALHEIM_PORT:-2456}" -savedir /var/lib/valheim/worlds -public "${VALHEIM_PUBLIC:-0}")
 if [ "${VALHEIM_CROSSPLAY:-0}" = 1 ]; then args+=(-crossplay); fi
 cd /var/lib/valheim/server

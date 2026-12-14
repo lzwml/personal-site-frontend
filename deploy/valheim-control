@@ -27,6 +27,19 @@ def read_config():
     return result
 
 
+def world_ready(world):
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,40}', world):
+        return False
+    base = Path('/var/lib/valheim/worlds/worlds_local')
+    folder = base / world
+    if folder.is_dir() and not folder.is_symlink():
+        for fwl in folder.glob('_main.*.fwl2'):
+            stem = fwl.name[:-5]
+            if all((folder / (stem + ext)).is_file() for ext in ('.db2', '.chunks', '.ok')):
+                return True
+    return (base / (world + '.fwl')).is_file() and (base / (world + '.db')).is_file()
+
+
 def status():
     config = read_config()
     active = subprocess.run(['systemctl', 'is-active', '--quiet', 'valheim.service']).returncode == 0
@@ -36,7 +49,7 @@ def status():
         'world': config.get('VALHEIM_WORLD', ''),
         'crossplay': config.get('VALHEIM_CROSSPLAY') == '1',
         'public': config.get('VALHEIM_PUBLIC') == '1',
-        'worldReady': False,
+        'worldReady': world_ready(config.get('VALHEIM_WORLD', '')),
     }, ensure_ascii=False))
 
 
