@@ -6,6 +6,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 CONFIG = Path('/etc/valheim/server.env')
@@ -40,6 +42,47 @@ def world_ready(world):
     return (base / (world + '.fwl')).is_file() and (base / (world + '.db')).is_file()
 
 
+def monitor(world):
+    fields = ('ActiveState', 'ActiveEnterTimestampMonotonic', 'MemoryCurrent', 'CPUUsageNSec')
+    result = subprocess.run(['systemctl', 'show', 'valheim.service', *[f'-p{name}' for name in fields]],
+                            capture_output=True, text=True, timeout=5, check=True)
+    values = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
+    def number(name):
+        value = values.get(name, '')
+        return int(value) if value.isdigit() else None
+    active = values.get('ActiveState') == 'active'
+    started = number('ActiveEnterTimestampMonotonic')
+    uptime = max(0, int(time.clock_gettime(time.CLOCK_BOOTTIME) - started / 1_000_000)) if active and started else None
+    since = datetime.fromtimestamp(time.time() - uptime, timezone.utc).isoformat() if uptime is not None else None
+    disk = os.statvfs('/var/lib/valheim/worlds')
+    base = Path('/var/lib/valheim/worlds/worlds_local')
+    target = base / world
+    files = []
+    if world_ready(world):
+        if target.is_dir() and not target.is_symlink():
+            for directory, _, names in os.walk(target, followlinks=False):
+                files.extend(Path(directory) / name for name in names)
+        else:
+            files = [base / (world + '.fwl'), base / (world + '.db')]
+    stats = [path.stat() for path in files if path.is_file() and not path.is_symlink()]
+    backups = []
+    if world:
+        pattern = re.compile(r'^\d{8}-\d{6}-' + re.escape(world) + r'-[0-9a-f]{8}$')
+        backups = [path for path in Path('/var/backups/valheim').iterdir()
+                   if path.is_dir() and pattern.fullmatch(path.name)]
+    latest = max((path.stat().st_mtime for path in backups), default=None)
+    cpu = number('CPUUsageNSec')
+    return {
+        'failed': values.get('ActiveState') == 'failed',
+        'uptimeSeconds': uptime, 'activeSince': since,
+        'memoryBytes': number('MemoryCurrent') if active else None,
+        'cpuSeconds': round(cpu / 1_000_000_000) if active and cpu is not None else None,
+        'world': {'bytes': sum(item.st_size for item in stats) if stats else None,
+                  'modifiedAt': datetime.fromtimestamp(max(item.st_mtime for item in stats), timezone.utc).isoformat() if stats else None},
+        'backup': {'count': len(backups), 'latestAt': datetime.fromtimestamp(latest, timezone.utc).isoformat() if latest else None},
+        'disk': {'freeBytes': disk.f_bavail * disk.f_frsize, 'totalBytes': disk.f_blocks * disk.f_frsize},
+    }
+
 def status():
     config = read_config()
     active = subprocess.run(['systemctl', 'is-active', '--quiet', 'valheim.service']).returncode == 0
@@ -50,6 +93,7 @@ def status():
         'crossplay': config.get('VALHEIM_CROSSPLAY') == '1',
         'public': config.get('VALHEIM_PUBLIC') == '1',
         'worldReady': world_ready(config.get('VALHEIM_WORLD', '')),
+        'monitor': monitor(config.get('VALHEIM_WORLD', '')),
     }, ensure_ascii=False))
 
 

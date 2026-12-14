@@ -46,6 +46,6 @@ python3 /home/admin/personal-site/plugins/delta-sync/sync_live.py --season 12
 ## 英灵神殿专用服务器
 
 - 程序 `/var/lib/valheim/server`，SteamCMD `/var/lib/valheim/steamcmd`，存档 `/var/lib/valheim/worlds`，备份目录 `/var/backups/valheim`；服务是 `valheim.service`，以独立 `valheim` 用户运行。
-- 受 Basic Auth 保护的 `/personal/settings/` 可保存房间参数。`honor-sync` 通过 `/usr/local/sbin/valheim-control` 写入仅 root 可读的 `/etc/valheim/server.env`。密码不得入 Git、日志或公开页面。详见[模块说明](../06-modules/valheim-server.md)。
+- 受 Basic Auth 保护的 `/personal/settings/` 可保存房间参数；`/personal/settings/valheim/` 展示实时服务、世界与备份状态。`honor-sync` 通过 `/usr/local/sbin/valheim-control` 写入仅 root 可读的 `/etc/valheim/server.env`。密码不得入 Git、日志或公开页面。详见[模块说明](../06-modules/valheim-server.md)。
 - 迁入世界前，`valheim.service` 保持禁用且未运行。保存房间参数不会启动服务；从设置页上传并确认导入现有世界后，先检查存档和备份，再决定启用服务及开放 UDP 2456–2457。跨平台后端经中继连接，按官方文档配置。
 - 查询：`systemctl status valheim.service`、`journalctl -u valheim.service -n 100 --no-pager`。更新游戏前正常停服并备份世界，再以 `valheim` 用户执行 SteamCMD 的 `+app_update 896660 validate`。

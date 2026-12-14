@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>世界守望台 · 英灵神殿</title>
+  <link rel="stylesheet" href="valheim-dashboard.css">
+  <script src="valheim-dashboard.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="控制台导航">
+      <a class="crest" href="/personal/settings/valheim/" aria-label="世界守望台首页"><span>V</span></a>
+      <div class="rail-label">VALHEIM</div>
+      <nav>
+        <a class="active" href="/personal/settings/valheim/">守望台</a>
+        <a href="/personal/settings/#valheim-title">房间配置</a>
+        <a href="/personal/settings/#valheim-import-title">迁入世界</a>
+      </nav>
+      <a class="rail-back" href="/personal/settings/">返回个人站设置</a>
+    </aside>
+
+    <main class="content">
+      <header class="topline">
+        <div><span class="small-mark">服务器控制台</span><h1>世界守望台</h1></div>
+        <div class="top-actions"><span id="checked-at">等待首次检查</span><button id="refresh" type="button">刷新状态</button></div>
+      </header>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-art" aria-hidden="true"><span class="sun"></span><span class="ridge ridge-one"></span><span class="ridge ridge-two"></span><span class="ridge ridge-three"></span></div>
+        <div class="hero-copy">
+          <span id="state-badge" class="badge badge-idle">正在检查</span>
+          <h2 id="hero-title">英灵神殿房间</h2>
+          <p id="hero-description">正在读取服务器状态…</p>
+          <div class="hero-actions"><a class="primary-link" href="/personal/settings/#valheim-title">管理房间配置</a><a class="quiet-link" href="/personal/settings/#valheim-import-title">迁入现有世界</a></div>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="health-title">
+        <div class="section-heading"><h2 id="health-title">运行概况</h2><p>数据来自当前服务器，不包含推测的玩家活动。</p></div>
+        <div class="metrics">
+          <article class="metric"><span>运行时间</span><strong id="uptime">—</strong><small id="uptime-note">服务尚未启动</small></article>
+          <article class="metric"><span>游戏内存</span><strong id="memory">—</strong><small>仅统计游戏服务</small></article>
+          <article class="metric"><span>累计 CPU</span><strong id="cpu">—</strong><small>自本次启动以来</small></article>
+          <article class="metric"><span>在线玩家</span><strong>未接入</strong><small>当前服务没有可靠玩家计数</small></article>
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel" aria-labelledby="world-title">
+          <div class="panel-heading"><span class="panel-icon">◆</span><h2 id="world-title">世界存档</h2></div>
+          <dl class="facts">
+            <div><dt>世界名称</dt><dd id="world-name">未配置</dd></div>
+            <div><dt>存档状态</dt><dd id="world-ready">等待导入</dd></div>
+            <div><dt>存档大小</dt><dd id="world-size">—</dd></div>
+            <div><dt>最近修改</dt><dd id="world-modified">—</dd></div>
+          </dl>
+          <a class="text-link" href="/personal/settings/#valheim-import-title">检查或迁入世界 <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section class="panel" aria-labelledby="host-title">
+          <div class="panel-heading"><span class="panel-icon">◆</span><h2 id="host-title">主机与备份</h2></div>
+          <dl class="facts">
+            <div><dt>磁盘剩余</dt><dd id="disk-free">—</dd></div>
+            <div><dt>备份数量</dt><dd id="backup-count">—</dd></div>
+            <div><dt>最近备份</dt><dd id="backup-latest">—</dd></div>
+            <div><dt>联机方式</dt><dd id="network-mode">未配置</dd></div>
+          </dl>
+          <p class="panel-note">备份统计只包含此房间的服务器备份目录。</p>
+        </section>
+      </div>
+
+      <section class="readiness" aria-labelledby="readiness-title">
+        <div><h2 id="readiness-title">开服准备</h2><p>完成配置和世界迁入后，再由管理员核对并启动游戏服务。</p></div>
+        <ol><li id="step-config">房间参数</li><li id="step-world">现有世界</li><li id="step-service">游戏服务</li></ol>
+      </section>
+      <p id="dashboard-error" class="error" role="alert" hidden></p>
+      <footer>英灵神殿专用服务器 · 仅管理员可见</footer>
+    </main>
+  </div>
+</body>
+</html>

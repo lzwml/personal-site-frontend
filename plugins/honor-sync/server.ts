@@ -81,6 +81,25 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(js);
     }
+    if (req.method === 'GET' && path === '/valheim/') {
+      const html = await readFile(resolve(here, 'valheim-dashboard.html'));
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+        'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return res.end(html);
+    }
+    if (req.method === 'GET' && path === '/valheim/valheim-dashboard.css') {
+      const css = await readFile(resolve(here, 'valheim-dashboard.css'));
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(css);
+    }
+    if (req.method === 'GET' && path === '/valheim/valheim-dashboard.js') {
+      const js = await readFile(resolve(here, 'valheim-dashboard.js'));
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(js);
+    }
     if (req.method === 'GET' && path === '/preview/') {
       const html = (await readFile(resolve(here, '../../honor.html'), 'utf8'))
         .replace('<head>', '<head><base href="/personal/"><meta name="honor-data-url" content="/personal/settings/preview/honor.data.json">')
