@@ -42,3 +42,12 @@ python3 /home/admin/personal-site/plugins/delta-sync/sync_live.py --season 12
 - 同步战绩通过管理页的按钮触发；若失效，先检查管理页登录状态和 `honor-sync.service`，再判断是否需要重新扫码。不要打印登录态文件。
 - 三角洲绑定失败时检查两个服务状态、回环健康检查和管理页提示。扫码会话最长保留 7 天，上游授权可能提前失效；失效后在受保护设置页重扫。不要把接口服务的 `8765` 端口暴露公网。
 - 三角洲公开更新由管理页按钮触发，也可在核对私有快照后执行 `python3 plugins/delta-sync/sync_live.py --season 12 --publish`。更新后检查公开 JSON 和页面；不要打印私有会话或密钥。当前只查询烽火地带近期最多 20 场。
+
+## 英灵神殿专用服务器（基础配置）
+
+- 与个人站隔离：系统用户 `valheim`，程序 `/var/lib/valheim/server`，SteamCMD `/var/lib/valheim/steamcmd`，世界存档 `/var/lib/valheim/worlds`，备份目录 `/var/backups/valheim`。
+- `valheim.service` 位于 `/etc/systemd/system/`，启动脚本为 `/usr/local/bin/valheim-run`，私有配置为 `/etc/valheim/server.env`。配置样本在 `/etc/valheim/server.env.example`；真实密码只允许在服务器私有配置中，不能入 Git。
+- 迁入世界前保持服务 disabled/inactive，且不创建 `server.env`。迁入时先确认世界名称与存档格式，把世界文件放入 `worlds`，再填写私有配置、设置 `0600` 权限并启用服务。启用前确认游戏版本兼容、备份和阿里云防火墙规则。
+- Steam 后端对外联机需开放 UDP 2456–2457；跨平台后端加 `VALHEIM_CROSSPLAY=1`，按官方指南通过中继连接。仅在正式开服时调整端口规则。
+- 查询：`systemctl status valheim.service`、`journalctl -u valheim.service -n 100 --no-pager`。更新前正常停止服务并备份世界，再以 `valheim` 用户运行 SteamCMD 的 `+app_update 896660 validate`，更新完成后启动并验证加入。
+- 官方参考：https://www.valheimgame.com/support/a-guide-to-dedicated-servers/
